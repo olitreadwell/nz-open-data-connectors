@@ -156,16 +156,21 @@ credentials exist.
 - [x] Decided not to add a licence or terms value for `lris-basemaps`, `mfe`,
       `niwa-rec`, `nzpam-geodata`, `nzta` or `trademe`. The live responses on
       2026-11-29 carried no licence that applies to a whole adapter. The `mfe` layer search
-      carries no licence; its layer detail does, and sampled layers used
+      carries no licence; its layer detail does, and the two sampled layers used
       CC BY 3.0 NZ and CC BY 4.0 International, so one search-level value
       would be wrong. The LRIS and NIWA WMS service blocks carry fees, access
       constraints and contact organisation, but no licence. The NZPAM service
-      folder carries no licence; sampled service details carry `copyrightText`
+      folder carries no licence; the sampled service detail carries `copyrightText`
       but no `licenseInfo` or `accessInformation`. The NZTA hotspot response
       carries one prediction disclaimer on every feature and no licence. The
       Trade Me category response carries no licence or terms field. The
-      adapters return service metadata, layer IDs and URLs, or the category
-      tree so a caller can check the publisher terms. See
+      `lris-basemaps` and `niwa-rec` adapters return the WMS service metadata
+      and layer names; the layer output omits `MetadataURL`, so it carries no
+      per-layer terms link. The `mfe` adapter returns each layer's `id` and
+      `url`, and the `trademe` adapter returns the category tree. The `nzta`
+      adapter returns only hotspot fields, and the `nzpam-geodata` adapter
+      returns service names and types with no service URL, so a caller checks
+      those terms on the publisher's site. See
       `docs/CONNECTOR_DISCOVERY.md`.
 - [ ] Keyed adapters: NZBN / Companies Office, NIWA, RBNZ, NZ Legislation,
       Koordinates, Auckland Transport

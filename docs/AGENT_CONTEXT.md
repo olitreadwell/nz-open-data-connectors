@@ -86,9 +86,9 @@ pytest, ruff and mypy.
    TypeScript adapters expose `license.title`, `license.url` and
    `license.attribution` at adapter level. The API, CLI and MCP source lists
    include the same value, and the Python and Ruby ports expose it for `geonet`
-   and `nzor`. The remaining open items are how to represent a default licence
-   that a page can override, and whether to expose publisher terms for the
-   remaining adapters that only link to terms of use. `ade-search` is decided:
+   and `nzor`. The only remaining open item is how to represent a default
+   licence that a page can override. The publisher-terms question is closed.
+   `ade-search` is decided:
    its search response carries no terms field, so the adapter returns the
    table ID and the caller checks Stats NZ's terms for that table.
    `data-govt-datastore` is also decided: its row response carries no licence
@@ -103,6 +103,13 @@ pytest, ruff and mypy.
    string, but `id` can still address the layer detail endpoint. The terms
    page is
    <https://www.lawa.org.nz/terms>.
+   `lris-basemaps`, `mfe`, `niwa-rec`, `nzpam-geodata`, `nzta` and `trademe`
+   are also decided: their responses carry no adapter-wide licence, so no
+   licence value is added. The `mfe` adapter returns the layer `id` and `url`;
+   the `lris-basemaps` and `niwa-rec` adapters return WMS service metadata and
+   layer names; the `trademe` adapter returns the category tree. The `nzta`
+   and `nzpam-geodata` adapters return no terms path, so a caller checks those
+   publisher terms directly.
    The licence position per source is in `docs/CONNECTOR_DISCOVERY.md`.
 3. Port the missing adapters to Python and Ruby (`arcgis`, `auckland-museum`,
    `auckland-transport-open-data`, `canterbury-maps`, `charities-register`,

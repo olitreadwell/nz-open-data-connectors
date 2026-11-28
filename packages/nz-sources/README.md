@@ -165,7 +165,19 @@ missing `url` and returns an empty string; the 100-row live check returned
 when `url` is empty. When present, the URL is the layer detail endpoint. Check
 the terms for the dataset you use.
 
-Source field names follow the API: CKAN, DigitalNZ and GeoNode use snake_case, and ArcGIS Hub uses camelCase. Adapter output names use camelCase. Most MBIE datasets carry CC BY 4.0 or CC BY-NZ 3.0; some carry other or no licence metadata. The Waka Kotahi, Canterbury Maps, Wellington City, Christchurch City and Auckland Transport DCAT feeds carry a licence value per dataset; the values vary, so check each one. The Electricity Authority copyright statement licenses its material for reuse under CC BY 4.0 unless an item says otherwise; the dataset listing itself has no licence field. The NZPAM ArcGIS REST response has no licence field; check the publisher's terms. The Environment Canterbury open data portal states that all data is licensed under Creative Commons Attribution 4.0 International unless a dataset says otherwise, and asks users to attribute Environment Canterbury as the source. The catalogue page carries a CC BY 4.0 link and statement and a copyright notice, but no per-dataset licence field. These terms were checked on 2026-11-08, except the Auckland Museum and New Zealand Gazette terms, which were checked on 2026-11-16, the Charities Register, EV Roam and GeoNet felt rapid terms, which were checked on 2026-11-17, and the Environment Canterbury terms, which were checked on 2026-11-18. Check the source page before you reuse any dataset.
+The `lris-basemaps` and `niwa-rec` WMS responses carry `Fees`,
+`AccessConstraints` and a contact organisation but no licence. The adapters
+return those values and the layer list, not a per-layer `MetadataURL`. The
+`mfe` layer search carries no licence; a layer detail does, and the two
+recorded samples used CC BY 3.0 NZ and CC BY 4.0 International, so the adapter
+returns `id` and `url` for the detail. The `nzta` hotspot response carries a
+prediction `Disclaimer` and no licence, and the adapter returns hotspot fields
+only. The `trademe` category response carries no licence or terms field, and
+the adapter returns the category tree. Check each publisher's terms.
+
+Source field names follow the API: CKAN, DigitalNZ and GeoNode use snake_case, and ArcGIS Hub uses camelCase. Adapter output names use camelCase. Most MBIE datasets carry CC BY 4.0 or CC BY-NZ 3.0; some carry other or no licence metadata. The Waka Kotahi, Canterbury Maps, Wellington City, Christchurch City and Auckland Transport DCAT feeds carry a licence value per dataset; the values vary, so check each one. The Electricity Authority copyright statement licenses its material for reuse under CC BY 4.0 unless an item says otherwise; the dataset listing itself has no licence field. The NZPAM ArcGIS REST response has no licence field and the adapter returns no service URL; open the Geodata Catalogue and check the publisher's terms. The Environment Canterbury open data portal states that all data is licensed under Creative Commons Attribution 4.0 International unless a dataset says otherwise, and asks users to attribute Environment Canterbury as the source. The catalogue page carries a CC BY 4.0 link and statement and a copyright notice, but no per-dataset licence field.
+
+The original 2026-11-08 check covered the sources above. The Auckland Museum and New Zealand Gazette terms were checked on 2026-11-16; the Charities Register, EV Roam and GeoNet felt rapid terms on 2026-11-17; Environment Canterbury on 2026-11-18; LAWA, LINZ and LRIS on 2026-11-28; and LRIS basemaps, MfE, NIWA REC, NZPAM, NZTA and Trade Me on 2026-11-29. Check the source page before you reuse any dataset.
 
 ## Package licence
 
