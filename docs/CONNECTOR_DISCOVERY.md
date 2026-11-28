@@ -534,19 +534,19 @@ and DigitalNZ's `rights_url` becomes `rightsUrl`.
 | `infoshare` | Stats NZ, Infoshare | Creative Commons Attribution 4.0 International unless the table page says otherwise, verified on `stats.govt.nz/about-us/copyright` on 2026-11-06 |
 | `digitalnz` | DigitalNZ (National Library), plus each contributing partner | Each record carries `rights`, `rights_url`, `copyright`, `content_partner`, `publisher`, `creator`, `contributor` and `usage`. Read them before reuse: they range from Creative Commons to all rights reserved. The adapter returns `rights`, `rightsUrl`, `copyright`, `publisher`, `creator`, `contributor` and `usage`, plus `contentPartner` as attribution. When `display_content_partner` is empty, `contentPartner` falls back to `content_partner`, then `publisher` |
 | `nz-gazette` | New Zealand Gazette through DigitalNZ | Each Gazette record carries the DigitalNZ rights fields. Read them before reuse |
-| `trademe` | Trade Me | Check the Trade Me API terms of use |
+| `trademe` | Trade Me | Decided on 2026-11-29 not to add a licence. The live category response carried `Name`, `Number`, `Path`, `Subcategories`, `AreaOfBusiness` and `IsLeaf`, with no licence or terms field. The adapter returns the category tree. Check the Trade Me API terms |
 | `nzor` | NZOR, the New Zealand Organisms Register | Creative Commons Attribution-NonCommercial-ShareAlike 3.0 New Zealand. Not for commercial use. Returned in the TypeScript, Python and Ruby adapters' `license` metadata. The adapter remains fixture-backed because the hosts have failed TLS since 2026-09-21, so the licence has not been rechecked live since that date |
 | `linz` | Toitū Te Whenua LINZ Data Service | Decided on 2026-11-28 not to add a licence to the search result. The live layer search response carried `id`, `url`, `type`, `title`, dates, `services`, `thumbnail_url`, `public_access` and user permissions, with no licence field. The sampled NZ Property Boundaries layer detail response carried `license` with `id`, `title`, `type`, `jurisdiction`, `version`, `url`, `url_html` and `url_fulltext`; that layer was CC BY 4.0. Reaching it takes one extra call per layer, and the licence varies by layer. The adapter returns `url` when present. The adapter also tolerates a missing `url` and defaults it to an empty string; the 100-row live check returned `url` on every row. The `id` is always present, so a caller can still build `https://data.linz.govt.nz/services/api/v1/layers/<id>/` for the layer detail and its `license`, or follow `url_html` when `url` is present |
 | `arcgis` | The portal owner: Auckland Council (default), Wellington City Council, Canterbury Maps, or Waka Kotahi | Per portal and per dataset. Dataset items carry `licenseInfo`, `accessInformation` and `license`, and the adapter returns all three |
 | `auckland-museum` | Auckland Museum collections online | Museum terms, with CC BY on records that carry it. Source records carry `copyright` and `dc_contributor`; the adapter returns every copyright statement as `copyrightStatements`, every contributor as `contributors`, and the first statement as `copyright`. Check the record page for the full terms and credit |
 | `lawa` | LAWA, on behalf of participating regional councils and Crown agencies | Decided on 2026-11-28 not to add a static licence. The live `RiverQualitySites` response carried site fields and no licence or terms field. The LAWA terms page permits personal, educational and non-commercial use with acknowledgement, says a dataset may carry CC BY 4.0 instead, and warns that some datasets have no explicit licence and may have restrictions, so the licence varies by dataset. The adapter returns the raw `Url` value, which was a relative monitoring-site path such as `/explore-data/...`, not the terms page. Resolve it against `https://www.lawa.org.nz` and check the LAWA terms separately |
 | `charities-register` | Charities Register Open Data (DIA) | CC BY 3.0 NZ, per `catalogue.data.govt.nz/dataset/charities-register-open-data`, checked 2026-11-17. Returned in the TypeScript adapter's `license` metadata |
-| `mfe` | Ministry for the Environment, on the Koordinates platform | Per layer |
+| `mfe` | Ministry for the Environment, on the Koordinates platform | Decided on 2026-11-29 not to add a licence to the search result. The layer search carried no licence field. The six sampled layer details carried a `license` object, and they used two licences: CC BY 3.0 NZ (id 9) and CC BY 4.0 International (id 171). Reaching it takes one extra call per layer. The adapter returns `id` and `url`, so open the layer detail or its `url_html` page |
 | `lris` | Landcare Research, on the Koordinates platform | Decided on 2026-11-28 not to add a licence to the search result. The live layer search response carried `id`, `url`, `type`, `title`, dates, `services`, `thumbnail_url`, `public_access` and user permissions, with no licence field. The sampled S-map Soil Classification layer detail response carried `license` with `id`, `title`, `type`, `jurisdiction`, `version`, `url`, `url_html` and `url_fulltext`; that layer was CC BY-NC-ND 4.0. Reaching it takes one extra call per layer, and the licence varies by layer. The adapter returns `url` and `publicAccess`, so open the layer detail or its `url_html` page for the licence |
-| `nzta` | Waka Kotahi NZ Transport Agency | Check the Waka Kotahi terms of use |
+| `nzta` | Waka Kotahi NZ Transport Agency | Decided on 2026-11-29 not to add a licence. The hotspot response carried no licence or terms field. All 55 live features carried the same prediction `Disclaimer`, which is not a reuse licence. The adapter returns `holidayName`, `regionTitle`, `title`, `latitude` and `longitude`. Check the Waka Kotahi terms |
 | `nzta-open-data` | Waka Kotahi open data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through; the first dataset is CC BY 4.0 and others carry custom terms |
-| `lris-basemaps` | Landcare Research, on the LRIS basemaps WMS | The WMS `Service` block declares `Fees: none`, an empty `AccessConstraints` value, and Landcare Research New Zealand Limited as the contact organisation. The adapter returns `fees`, `accessConstraints` and `contactOrganization`. Check the LRIS terms |
-| `niwa-rec` | NIWA, on the REC WMS | The WMS `Service` block declares `Fees: none`, `AccessConstraints: none`, and NIWA IT Systems Development as the contact organisation. The adapter returns `fees`, `accessConstraints` and `contactOrganization`. Check the NIWA terms |
+| `lris-basemaps` | Landcare Research, on the LRIS basemaps WMS | Decided on 2026-11-29 not to add a static licence. The WMS `Service` block declares `Fees: none`, an empty `AccessConstraints` value and Landcare Research New Zealand Limited as the contact organisation. It also lists a `copyright` layer, but its metadata carries no licence or reuse statement. The adapter returns `fees`, `accessConstraints`, `contactOrganization` and the layer list. Check the LRIS terms |
+| `niwa-rec` | NIWA, on the REC WMS | Decided on 2026-11-29 not to add a static licence. The WMS `Service` block declares `Fees: none`, `AccessConstraints: none` and NIWA IT Systems Development as the contact organisation, with no licence field. The adapter returns `fees`, `accessConstraints`, `contactOrganization` and the `rivers` layer. Check the NIWA terms |
 | `stats-nz-geographic` | Stats NZ Geographic Data Service, on the Koordinates platform | Creative Commons Attribution 4.0 International unless the layer page says otherwise |
 | `whanganui-geospatial` | Whanganui District Council, on GeoNode | Per dataset. The GeoNode API returns `license.identifier`, and the adapter passes it through as `licenseIdentifier`. Most captured values are `not_specified` or empty |
 | `christchurch-open-data` | Christchurch City Council open data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through. Most datasets point at CC BY 4.0; some carry custom council, Landcare, or Sentinel terms, and some are blank |
@@ -555,7 +555,7 @@ and DigitalNZ's `rights_url` becomes `rightsUrl`.
 | `wellington-city-open-data` | Wellington City Council open data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through. The first captured dataset says Creative Commons 3.0 (NZ) |
 | `electricity-authority` | Electricity Authority | The container listing has no per-object licence. The Authority's copyright statement says its copyright material is licensed for reuse under CC BY 4.0 unless indicated otherwise, checked 2026-11-08 |
 | `ev-roam` | EV Roam charging stations (NZTA) | CC BY 4.0, per `catalogue.data.govt.nz/dataset/ev-roam-charging-stations3`, checked 2026-11-17. Returned in the TypeScript adapter's `license` metadata |
-| `nzpam-geodata` | New Zealand Petroleum and Minerals (NZPAM) | The public ArcGIS REST response carries no licence field. Check the NZPAM terms |
+| `nzpam-geodata` | New Zealand Petroleum and Minerals (NZPAM) | Decided on 2026-11-29 not to add a licence. The public service folder carries no licence field. Three sampled service detail responses carried `copyrightText` but no `licenseInfo` or `accessInformation`. The adapter returns `currentVersion`, `folders` and each service's `name` and `type`. Open the service metadata or the Geodata Catalogue. Check the NZPAM terms |
 | `environment-canterbury-open-data` | Environment Canterbury | The portal states that all data is CC BY 4.0 unless a dataset says otherwise, and asks for Environment Canterbury attribution. The catalogue page carries a CC BY 4.0 link, licence statement and copyright notice, returned as `licenseUrl`, `licenseText` and `copyrightNotice`. It carries no per-dataset licence field, checked 2026-11-18 |
 
 Three things follow from the table. First, `arcgis`, `auckland-museum`,
@@ -572,17 +572,17 @@ value. The Python and Ruby ports expose the same fields for `geonet` and
 `nzor`. Third, NZOR is the one source here that rules out commercial use, so
 treat results from it accordingly.
 
-The remaining licence decisions are recorded as narrowed open items in
-`COUNTRY.md`: how to represent a default licence that a page can override,
-and whether to expose publisher terms for the remaining adapters that only
-link to terms of use. `ade-search`, `data-govt-datastore`, `lawa`, `linz` and
-`lris` are decided: the search and datastore responses carry no terms field,
-the LAWA terms vary by dataset and include datasets with no explicit licence,
-and the LINZ and LRIS licence takes one extra layer call. The adapters return
-an ID or URL. The LINZ adapter tolerates a missing `url` by returning an empty
-string, but `id` can still address the layer detail endpoint. A caller who
-needs to republish a dataset from an adapter whose terms remain open has to
-check the publisher.
+The only licence decision still open in `COUNTRY.md` is how to represent a
+default licence that a page can override. The publisher-terms decisions are
+closed. `ade-search`, `data-govt-datastore`, `lawa`, `linz` and `lris` are
+decided: the search and datastore responses carry no terms field, the LAWA
+terms vary by dataset and include datasets with no explicit licence, and the
+LINZ and LRIS licence takes one extra layer call. The six decisions above use
+the same approach: return the field, ID, URL or category tree that reaches the
+publisher terms. The LINZ adapter tolerates a missing `url` by returning an
+empty string, but `id` can still address the layer detail endpoint. A caller
+who needs to republish data from any of these adapters has to check the
+publisher.
 
 When you republish, credit the publisher, not this library. The connectors
 fetch and shape the data; they add nothing to it.
@@ -681,6 +681,90 @@ curl -sS -L -A "$UA" \
 
 curl -sS -L -A "$UA" \
   "https://lris.scinfo.org.nz/services/api/v1/layers/125060/"
+```
+
+### `lris-basemaps`, `mfe`, `niwa-rec`, `nzpam-geodata`, `nzta` and `trademe` publisher terms
+
+Decided on 2026-11-29 not to add a licence or terms value to these six
+adapters. The live responses did not carry one reusable licence that fits each
+adapter. Where a detail call does carry a licence, the adapter returns the ID
+or URL that reaches it.
+
+`lris-basemaps`: the WMS `Service` block declared `Fees: none`, an empty
+`AccessConstraints` value and Landcare Research New Zealand Limited as the
+contact organisation. The capabilities document also lists a `copyright`
+layer. Its `GetMetadata&layer=copyright` record names the publisher and the
+contact, but carries no licence or reuse statement. The adapter returns
+`fees`, `accessConstraints`, `contactOrganization` and every named layer,
+including `copyright`. Check the LRIS terms before reuse.
+
+`niwa-rec`: the WMS `Service` block declared `Fees: none`,
+`AccessConstraints: none` and NIWA IT Systems Development as the contact
+organisation. The document carried no licence, copyright, terms or metadata
+layer. The adapter returns `fees`, `accessConstraints`, `contactOrganization`
+and the `rivers` layer. Check the NIWA terms before reuse.
+
+`mfe`: the layer search response carried `id`, `url`, `type`, `title`, dates,
+`thumbnail_url`, `services`, `public_access`, `user_capabilities` and
+`user_permissions`, with no licence field. The six sampled layer detail
+responses carried a `license` object, and they used two licences: CC BY 3.0
+New Zealand (id 9) and CC BY 4.0 International (id 171). One search-level
+value would be wrong. Reaching the licence takes one extra call per layer.
+The adapter returns `id`, `title`, `url` and `publicAccess`, so open the layer
+detail or its `url_html` page.
+
+`nzpam-geodata`: the public service folder carried `currentVersion`, `folders`
+and `services`, with no licence field. Three sampled service detail responses
+carried `copyrightText`, which named NZP&M. None carried `licenseInfo` or
+`accessInformation`. Reaching the text takes one extra call per service. The
+adapter returns `currentVersion`, `folders` and each service's `name` and
+`type`, so open the service metadata or the Geodata Catalogue. Check the
+NZPAM terms before reuse.
+
+`nzta`: the holiday hotspot response carried GeoJSON features with no licence
+or terms field. All 55 live features carried the same `Disclaimer`: a
+statement that the times are predictions and a link to the Journey Planner.
+That is a prediction disclaimer, not a reuse licence. The adapter returns
+`holidayName`, `regionTitle`, `title`, `latitude` and `longitude`. Check the
+Waka Kotahi terms before reuse.
+
+`trademe`: the category response carried `Name`, `Number`, `Path`,
+`Subcategories`, `AreaOfBusiness` and `IsLeaf`, with no licence or terms field.
+The adapter returns `name`, `number`, `path`, `isLeaf` and `subcategories`.
+Check the Trade Me API terms before reuse.
+
+```sh
+UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
+curl -sS -L -A "$UA" \
+  "https://maps.scinfo.org.nz/basemaps/wms?service=WMS&request=GetCapabilities"
+
+curl -sS -L -A "$UA" \
+  "https://maps.scinfo.org.nz/basemaps/wms?request=GetMetadata&layer=copyright"
+
+curl -sS -L -A "$UA" \
+  "https://data.mfe.govt.nz/services/api/v1/layers?search=water"
+
+curl -sS -L -A "$UA" \
+  "https://data.mfe.govt.nz/services/api/v1/layers/117733/"
+
+curl -sS -L -A "$UA" \
+  "https://data.mfe.govt.nz/services/api/v1/layers/51845/"
+
+curl -sS -L -A "$UA" \
+  "https://geoserver.niwa.co.nz/rec/wms?service=WMS&request=GetCapabilities"
+
+curl -sS -L -A "$UA" \
+  "https://gis.nzpam.govt.nz/server/rest/services/Public?f=pjson"
+
+curl -sS -L -A "$UA" \
+  "https://gis.nzpam.govt.nz/server/rest/services/Public/CMA_Minerals_Excluded_Land/MapServer?f=pjson"
+
+curl -sS -L -A "$UA" -H 'Accept: application/json' \
+  "https://www.journeys.nzta.govt.nz/api/hotspots"
+
+curl -sS -L -A "$UA" \
+  "https://api.trademe.co.nz/v1/Categories.json"
 ```
 
 ## 2026-11-16 addition: five keyless catalogue APIs
