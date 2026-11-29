@@ -60,8 +60,8 @@ export interface NzDataAdapter<T> {
   /**
    * Licence for an unconditional source-wide licence.
    *
-   * Omit when the source only publishes a default that a page can override.
-   * The adapter should return an item identifier or URL in the data instead.
+   * Omit when the source publishes a default that a page can override and the
+   * caller must check the item terms.
    */
   readonly license?: NzSourceLicense;
   fetchLive(options?: NzFetchOptions): Promise<T>;

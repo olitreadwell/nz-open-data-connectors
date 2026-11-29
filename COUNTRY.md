@@ -117,10 +117,14 @@ credentials exist.
       can override: `electricity-authority`, `infoshare` and
       `stats-nz-geographic`. Each publisher says CC BY 4.0 applies unless a
       page or item says otherwise. A fixed `license` would claim one licence
-      for every page. The adapters return an item pointer instead: the object
-      name and URL, table path, or layer URL. `license` stays reserved for
-      unconditional source-wide values, and the registry test enforces that
-      set. See `docs/CONNECTOR_DISCOVERY.md`.
+      for every page. The adapters return the item details the source supplies:
+      the object name and URL for `electricity-authority`, the table title and
+      folder path for `infoshare`, and the layer ID and URL for
+      `stats-nz-geographic`. Infoshare does not expose a stable table URL or
+      table ID in the search result, so use the title and folder path to find
+      the table before reuse. `license` stays reserved for unconditional
+      source-wide values, and the registry test pins the adapter set that
+      carries it. See `docs/CONNECTOR_DISCOVERY.md`.
 - [x] Decided not to expose publisher terms from `ade-search`. The live
       search response on 2026-11-26 carried only `numFound`, `start`,
       `dataflows`, `facets` and `highlighting`; each dataflow carried table

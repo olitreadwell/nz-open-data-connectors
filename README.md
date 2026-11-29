@@ -50,10 +50,10 @@ The data is not ours. Each publisher keeps its own terms. The short version:
   for `charities-register`, `ev-roam`, `geonet`, `geonet-felt-rapid` and
   `nzor`. The Python and Ruby ports carry `geonet` and `nzor` and expose the
   same three fields on their adapters.
-- **Default licence with page exceptions**: Stats NZ and the Electricity
-  Authority: `electricity-authority`, `infoshare` and
-  `stats-nz-geographic` apply CC BY 4.0 unless a page or item says otherwise.
-  They return no `license`, but an item URL or path.
+- **Default licence**: `electricity-authority`, `infoshare` and
+  `stats-nz-geographic` apply CC BY 4.0 unless a page says otherwise. They
+  return no `license`, only object, table or layer details. Infoshare gives a
+  title and path, not a table URL or ID.
 - **data.govt.nz, MBIE open data, Waka Kotahi, Canterbury Maps, Wellington
   City, Christchurch City, Auckland Transport and Whanganui GeoNode**: each
   dataset carries its own licence value. Read the value on the dataset page.

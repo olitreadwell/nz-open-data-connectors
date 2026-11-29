@@ -145,8 +145,11 @@ include the same value. The Python and Ruby ports expose the same fields for
 
 The `electricity-authority`, `infoshare` and `stats-nz-geographic` sources
 publish a default licence that a page or item can override, so they expose no
-adapter-level `license`. They return the object URL, table path or layer URL
-so you can check the page or item for the final terms.
+adapter-level `license`. They return the item details the source supplies: the
+object name and URL for `electricity-authority`, the table title and folder path
+for `infoshare`, and the layer ID and URL for `stats-nz-geographic`. Infoshare
+has no stable table URL or table ID in the search result, so use the title and
+folder path to find the table before reuse.
 
 The `data-govt-datastore` response carries rows and no licence field. Its
 licence sits on the parent dataset, which takes two extra catalogue calls to

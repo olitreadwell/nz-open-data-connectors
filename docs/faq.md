@@ -30,8 +30,9 @@ payload. The TypeScript source list returns `license.title`, `license.url` and
 the same fields on the `geonet` and `nzor` adapters. Stats NZ and the
 Electricity Authority apply CC BY 4.0 unless a page or item says otherwise.
 `electricity-authority`, `infoshare` and `stats-nz-geographic` return no
-adapter-level `license` for that reason and return an item pointer instead.
-DigitalNZ records,
+adapter-level `license` for that reason. They return the object, table or layer
+details the source supplies. Infoshare has no stable table URL or ID, so search
+by title and folder path. DigitalNZ records,
 including New Zealand Gazette notices, carry `rights`, `rights_url`, `copyright`,
 `publisher`, `creator`, `contributor` and `usage` values. Auckland Museum
 source records carry `copyright` and

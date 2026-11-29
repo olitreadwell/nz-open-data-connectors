@@ -88,8 +88,9 @@ pytest, ruff and mypy.
    include the same value, and the Python and Ruby ports expose it for `geonet`
    and `nzor`. The default-licence decision is closed: `electricity-authority`,
    `infoshare` and `stats-nz-geographic` apply CC BY 4.0 unless a page or item
-   says otherwise, so they expose no `license` and return an item pointer
-   instead. `license` stays for unconditional source-wide values. The
+   says otherwise, so they expose no `license` and return the item details the
+   source supplies. Infoshare returns a title and folder path, not a stable
+   table URL or ID. `license` stays for unconditional source-wide values. The
    publisher-terms question is closed.
    `ade-search` is decided:
    its search response carries no terms field, so the adapter returns the

@@ -39,6 +39,15 @@ describe('parseInfoshareSearchResults', () => {
     expect(result.tables[0]?.lastUpdated).toBe('04 November 2026 10:45am');
   });
 
+  it('returns a table title and folder path for every fixture result', () => {
+    const result = parseInfoshareSearchResults(FIXTURE);
+
+    for (const table of result.tables) {
+      expect(table.title.trim().length).toBeGreaterThan(0);
+      expect(table.tablePath.trim().length).toBeGreaterThan(0);
+    }
+  });
+
   it('rejects a payload that is not HTML text', () => {
     expect(() => parseInfoshareSearchResults({ results: [] })).toThrow(NzSourceParseError);
   });
@@ -47,6 +56,18 @@ describe('parseInfoshareSearchResults', () => {
     expect(() => parseInfoshareSearchResults('<html><body>Not found</body></html>')).toThrow(
       NzSourceParseError
     );
+  });
+
+  it('rejects a table result with no table path', () => {
+    const payload = `
+      <p>Your search returned 1 result</p>
+      <input id="ctl00_MainContent_hfSearchText" value="employment" />
+      <a id="ctl00_MainContent_rptSearchResults_ctl01_lbSelectTable" href="#">Filled Jobs</a><br />
+      <i>Last updated: 04 November 2026 10:45am</i><br />
+      <i>Table path: </i>
+    `;
+
+    expect(() => parseInfoshareSearchResults(payload)).toThrow(NzSourceParseError);
   });
 });
 

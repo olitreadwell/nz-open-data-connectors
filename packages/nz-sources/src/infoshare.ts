@@ -88,6 +88,9 @@ export function parseInfoshareSearchResults(payload: unknown): InfoshareSearchRe
     const lastUpdated = cleanHtmlText(match[2] ?? '');
     const tablePath = cleanHtmlText(match[3] ?? '').replace(/\\+$/, '');
     if (title.length > 0) {
+      if (tablePath.length === 0) {
+        throw new NzSourceParseError('Infoshare', `table "${title}" has no table path`);
+      }
       tables.push({ title, tablePath, lastUpdated });
     }
   }

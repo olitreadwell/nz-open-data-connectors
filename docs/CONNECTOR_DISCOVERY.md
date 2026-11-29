@@ -531,7 +531,7 @@ and DigitalNZ's `rights_url` becomes `rightsUrl`.
 | `data-govt-datastore` | data.govt.nz, per resource | Decided on 2026-11-27 not to return a licence from the row response. `datastore_search` carries rows, fields and paging data, with no licence field. The licence sits on the parent dataset: `resource_show` returns `package_id` and `package_show` returns `license_id`, `license_title` and `license_url`. The TypeScript adapter returns `resourceId`; the Python and Ruby adapters return `resource_id`. Open the resource page for the dataset licence |
 | `mbie-open-data` | Ministry of Business, Innovation and Employment (MBIE), via data.govt.nz | Per dataset. The CKAN response carries `license_id`, `license_title`, `license_url`, `rights`, `author` and `organization.title`, and the adapter returns `licenseId`, `licenseTitle`, `licenseUrl`, `rights`, `author` and `organization`. Most datasets are CC-BY-4.0 or CC-BY-NZ-3.0; a few are "other" or blank. For rows where `license_url` is null and `rights` is present, `rights` is the only licence pointer |
 | `ade-search` | Stats NZ, Aotearoa Data Explorer | Per table. The search response carries no licence or terms field, and the adapter returns `dataflowId` so you can open the table. Decided on 2026-11-26 not to add publisher terms to the search result: the search index is not the data, and the terms belong to the table. Check the Stats NZ terms for the table you pull |
-| `infoshare` | Stats NZ, Infoshare | Decided on 2026-11-30 not to add a static licence. Stats NZ content is CC BY 4.0 unless the table page says otherwise, verified on `stats.govt.nz/about-us/copyright` on 2026-11-06. The search result carries title, table path and last-updated text, with no licence field. The adapter returns `tablePath`, so open the table page for the terms that apply |
+| `infoshare` | Stats NZ, Infoshare | Decided on 2026-11-30 not to add a static licence. Stats NZ content is CC BY 4.0 unless the table page says otherwise, verified on `stats.govt.nz/about-us/copyright` on 2026-11-06. The search result carries title, table path and last-updated text, with no licence field. `tablePath` is the folder path inside Infoshare, not a table URL or stable table ID. Use the title and folder path to find the table before reuse |
 | `digitalnz` | DigitalNZ (National Library), plus each contributing partner | Each record carries `rights`, `rights_url`, `copyright`, `content_partner`, `publisher`, `creator`, `contributor` and `usage`. Read them before reuse: they range from Creative Commons to all rights reserved. The adapter returns `rights`, `rightsUrl`, `copyright`, `publisher`, `creator`, `contributor` and `usage`, plus `contentPartner` as attribution. When `display_content_partner` is empty, `contentPartner` falls back to `content_partner`, then `publisher` |
 | `nz-gazette` | New Zealand Gazette through DigitalNZ | Each Gazette record carries the DigitalNZ rights fields. Read them before reuse |
 | `trademe` | Trade Me | Decided on 2026-11-29 not to add a licence. The live category response carried `Name`, `Number`, `Path`, `Subcategories`, `AreaOfBusiness` and `IsLeaf`, with no licence or terms field. The adapter returns the category tree. Check the Trade Me API terms |
@@ -575,10 +575,13 @@ treat results from it accordingly.
 The default-licence decision is closed. `electricity-authority`, `infoshare`
 and `stats-nz-geographic` publish a default that a page or item can override,
 so they expose no adapter-level `license`. A fixed value would claim a licence
-for every page. They return an item pointer instead: an object name and URL,
-table path, or layer URL. The `license` field stays reserved for unconditional
-source-wide values, and `packages/nz-sources/src/registry.test.ts` checks that
-only those five adapters carry it. The publisher-terms decisions are closed.
+for every page. The source supplies different item details: the object name and
+URL for `electricity-authority`, the table title and folder path for
+`infoshare`, and the layer ID and URL for `stats-nz-geographic`. Infoshare has
+no stable table URL or table ID in the search result, so use the title and path
+to find the table. The `license` field stays reserved for unconditional
+source-wide values, and `packages/nz-sources/src/registry.test.ts` pins the
+adapter set that carries it. The publisher-terms decisions are closed.
 `ade-search`, `data-govt-datastore`, `lawa`, `linz`, `lris`,
 `lris-basemaps`, `mfe`, `niwa-rec`, `nzpam-geodata`, `nzta` and `trademe` are
 decided: the responses carry no adapter-wide terms field, or the terms vary
