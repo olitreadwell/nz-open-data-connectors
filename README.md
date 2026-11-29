@@ -40,8 +40,8 @@ The data is not ours. Each publisher keeps its own terms. The short version:
 
 - **GeoNet**: copyright Earth Sciences New Zealand, formerly GNS Science.
   Licence: Creative Commons Attribution 3.0 New Zealand.
-- **Stats NZ**, including Infoshare: Creative Commons Attribution 4.0
-  International, unless a page says otherwise.
+- **Stats NZ**, including Infoshare and the Geographic Data Service: Creative
+  Commons Attribution 4.0 International, unless a page says otherwise.
 - **NZOR**: Creative Commons Attribution-NonCommercial-ShareAlike 3.0 New
   Zealand. This one is not for commercial use.
 - **Charities Register, EV Roam, GeoNet and NZOR**: each publishes one
@@ -50,6 +50,10 @@ The data is not ours. Each publisher keeps its own terms. The short version:
   for `charities-register`, `ev-roam`, `geonet`, `geonet-felt-rapid` and
   `nzor`. The Python and Ruby ports carry `geonet` and `nzor` and expose the
   same three fields on their adapters.
+- **Default licence with page exceptions**: Stats NZ and the Electricity
+  Authority: `electricity-authority`, `infoshare` and
+  `stats-nz-geographic` apply CC BY 4.0 unless a page or item says otherwise.
+  They return no `license`, but an item URL or path.
 - **data.govt.nz, MBIE open data, Waka Kotahi, Canterbury Maps, Wellington
   City, Christchurch City, Auckland Transport and Whanganui GeoNode**: each
   dataset carries its own licence value. Read the value on the dataset page.

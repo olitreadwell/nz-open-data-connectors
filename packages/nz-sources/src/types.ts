@@ -7,7 +7,7 @@ export interface NzFetchOptions {
   fetchImpl?: typeof globalThis.fetch;
 }
 
-/** Licence and attribution metadata for a source-wide licence. */
+/** Licence and attribution metadata for an unconditional source-wide licence. */
 export interface NzSourceLicense {
   readonly title: string;
   readonly url: string;
@@ -57,6 +57,12 @@ export interface NzDataAdapter<T> {
   readonly name: string;
   readonly auth: NzSourceAuth;
   readonly description: string;
+  /**
+   * Licence for an unconditional source-wide licence.
+   *
+   * Omit when the source only publishes a default that a page can override.
+   * The adapter should return an item identifier or URL in the data instead.
+   */
   readonly license?: NzSourceLicense;
   fetchLive(options?: NzFetchOptions): Promise<T>;
   parse(payload: unknown): T;

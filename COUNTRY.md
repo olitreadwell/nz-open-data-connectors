@@ -113,11 +113,14 @@ credentials exist.
       `license.attribution` on their `NzDataAdapter` and `Adapter` types, and
       both `NZ_DATA_SOURCES` lists expose the same values on their adapters as
       TypeScript
-- [ ] Decide how to represent a default licence that the source can override
-      per page: `electricity-authority`, `infoshare` and
-      `stats-nz-geographic` publish CC BY 4.0 "unless a page says otherwise"
-      or "unless indicated otherwise". A static adapter-level value cannot
-      carry that exception
+- [x] Decided not to add an adapter-level licence for a default that the page
+      can override: `electricity-authority`, `infoshare` and
+      `stats-nz-geographic`. Each publisher says CC BY 4.0 applies unless a
+      page or item says otherwise. A fixed `license` would claim one licence
+      for every page. The adapters return an item pointer instead: the object
+      name and URL, table path, or layer URL. `license` stays reserved for
+      unconditional source-wide values, and the registry test enforces that
+      set. See `docs/CONNECTOR_DISCOVERY.md`.
 - [x] Decided not to expose publisher terms from `ade-search`. The live
       search response on 2026-11-26 carried only `numFound`, `start`,
       `dataflows`, `facets` and `highlighting`; each dataflow carried table
