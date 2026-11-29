@@ -52,8 +52,8 @@ The data is not ours. Each publisher keeps its own terms. The short version:
   same three fields on their adapters.
 - **Default licence**: `electricity-authority`, `infoshare` and
   `stats-nz-geographic` apply CC BY 4.0 unless a page says otherwise. They
-  return no `license`, only object, table or layer details. Infoshare gives a
-  title and path, not a table URL or ID.
+  return no `license`, only item details. Infoshare gives a title and folder
+  path, not a stable table URL or ID.
 - **data.govt.nz, MBIE open data, Waka Kotahi, Canterbury Maps, Wellington
   City, Christchurch City, Auckland Transport and Whanganui GeoNode**: each
   dataset carries its own licence value. Read the value on the dataset page.

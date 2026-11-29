@@ -26,6 +26,23 @@ function htmlResponse(body: string, cookies: string[] = []): Response {
   return new Response(body, { status: 200, headers });
 }
 
+/** Builds a results page with the given total and table rows. */
+function searchResultsHtml(total: number, rows: string[]): string {
+  const noun = total === 1 ? 'result' : 'results';
+  return `
+    <p>Your search returned ${String(total)} ${noun}</p>
+    <input id="ctl00_MainContent_hfSearchText" value="employment" />
+    ${rows.join('\n')}
+  `;
+}
+
+/** Builds one search result row. Pass null to omit the table path line. */
+function tableRow(index: number, title: string, tablePath: string | null): string {
+  const pathLine = tablePath === null ? '' : `<br />\n      <i>Table path: ${tablePath}</i>`;
+  return `<a id="ctl00_MainContent_rptSearchResults_ctl0${String(index)}_lbSelectTable" href="#">${title}</a><br />
+      <i>Last updated: 04 November 2026 10:45am</i>${pathLine}`;
+}
+
 describe('parseInfoshareSearchResults', () => {
   it('parses the committed Infoshare search fixture', () => {
     const result = parseInfoshareSearchResults(FIXTURE);
@@ -58,14 +75,32 @@ describe('parseInfoshareSearchResults', () => {
     );
   });
 
-  it('rejects a table result with no table path', () => {
-    const payload = `
-      <p>Your search returned 1 result</p>
-      <input id="ctl00_MainContent_hfSearchText" value="employment" />
-      <a id="ctl00_MainContent_rptSearchResults_ctl01_lbSelectTable" href="#">Filled Jobs</a><br />
-      <i>Last updated: 04 November 2026 10:45am</i><br />
-      <i>Table path: </i>
-    `;
+  it('keeps a table row with an empty table path and the rows around it', () => {
+    const payload = searchResultsHtml(3, [
+      tableRow(1, 'Filled Jobs', 'Work income and spending\\QEM'),
+      tableRow(2, 'Bad Path Row', ''),
+      tableRow(3, 'Household Labour Force', 'Work income and spending\\HLF'),
+    ]);
+
+    const result = parseInfoshareSearchResults(payload);
+
+    expect(result.tables).toHaveLength(3);
+    expect(result.tables[1]).toMatchObject({ title: 'Bad Path Row', tablePath: '' });
+    expect(result.tables[0]?.tablePath).toBe('Work income and spending\\QEM');
+    expect(result.tables[2]?.tablePath).toBe('Work income and spending\\HLF');
+  });
+
+  it('treats a missing table path line as an empty table path', () => {
+    const payload = searchResultsHtml(1, [tableRow(1, 'Filled Jobs', null)]);
+
+    const result = parseInfoshareSearchResults(payload);
+
+    expect(result.tables).toHaveLength(1);
+    expect(result.tables[0]?.tablePath).toBe('');
+  });
+
+  it('rejects a results page with fewer table rows than the result count', () => {
+    const payload = searchResultsHtml(2, [tableRow(1, 'Filled Jobs', 'QEM')]);
 
     expect(() => parseInfoshareSearchResults(payload)).toThrow(NzSourceParseError);
   });

@@ -31,8 +31,10 @@ the same fields on the `geonet` and `nzor` adapters. Stats NZ and the
 Electricity Authority apply CC BY 4.0 unless a page or item says otherwise.
 `electricity-authority`, `infoshare` and `stats-nz-geographic` return no
 adapter-level `license` for that reason. They return the object, table or layer
-details the source supplies. Infoshare has no stable table URL or ID, so search
-by title and folder path. DigitalNZ records,
+details the source supplies. The Infoshare adapter does not expose a stable
+table URL or ID, so search by title and folder path. For
+`stats-nz-geographic`, `url` is the API detail endpoint; fetch it and read
+`url_html` or `url_canonical` for the layer page. DigitalNZ records,
 including New Zealand Gazette notices, carry `rights`, `rights_url`, `copyright`,
 `publisher`, `creator`, `contributor` and `usage` values. Auckland Museum
 source records carry `copyright` and

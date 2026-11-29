@@ -13,7 +13,10 @@ const RESULTS_PAGE_URL = 'https://infoshare.stats.govt.nz/SearchResults.aspx';
 export interface InfoshareTable {
   /** Table title as published, e.g. "Filled Jobs by Industry". */
   title: string;
-  /** Folder path inside Infoshare, without the trailing separator. */
+  /**
+   * Folder path inside Infoshare, without the trailing separator. Empty when
+   * the page omits it.
+   */
   tablePath: string;
   /** Last update line shown in the search result, e.g. "04 November 2026 10:45am". */
   lastUpdated: string;
@@ -29,9 +32,12 @@ export interface InfoshareSearchResult {
   tables: InfoshareTable[];
 }
 
-/** The search result anchor emitted once per table. */
+/** The search result anchor emitted once per table. The table path line is optional. */
 const RESULT_PATTERN =
-  /<a id="ctl00_MainContent_rptSearchResults_ctl\d+_lbSelectTable"[^>]*>([\s\S]*?)<\/a>\s*<br\s*\/?>\s*<i>Last updated:\s*([\s\S]*?)<\/i>\s*<br\s*\/?>\s*<i>Table path:\s*([\s\S]*?)<\/i>/g;
+  /<a id="ctl00_MainContent_rptSearchResults_ctl\d+_lbSelectTable"[^>]*>([\s\S]*?)<\/a>\s*<br\s*\/?>\s*<i>Last updated:\s*([\s\S]*?)<\/i>(?:\s*<br\s*\/?>\s*<i>Table path:\s*([\s\S]*?)<\/i>)?/g;
+
+/** Infoshare shows up to 20 tables on each results page. */
+const RESULTS_PER_PAGE = 20;
 
 /** The count line above the result list. */
 const TOTAL_PATTERN = /Your search returned (\d+) results?/;
@@ -67,7 +73,8 @@ function cleanHtmlText(value: string): string {
  *
  * @param payload - Raw HTML from `SearchResults.aspx`.
  * @returns The echoed query, total match count, and first-page tables.
- * @throws {NzSourceParseError} When the payload is not an Infoshare results page.
+ * @throws {NzSourceParseError} When the payload is not an Infoshare results
+ * page, or the table rows do not match the result count.
  */
 export function parseInfoshareSearchResults(payload: unknown): InfoshareSearchResult {
   if (typeof payload !== 'string') {
@@ -88,14 +95,15 @@ export function parseInfoshareSearchResults(payload: unknown): InfoshareSearchRe
     const lastUpdated = cleanHtmlText(match[2] ?? '');
     const tablePath = cleanHtmlText(match[3] ?? '').replace(/\\+$/, '');
     if (title.length > 0) {
-      if (tablePath.length === 0) {
-        throw new NzSourceParseError('Infoshare', `table "${title}" has no table path`);
-      }
       tables.push({ title, tablePath, lastUpdated });
     }
   }
-  if (totalResults > 0 && tables.length === 0) {
-    throw new NzSourceParseError('Infoshare', 'result count was positive but no tables were found');
+  const expectedTableCount = Math.min(totalResults, RESULTS_PER_PAGE);
+  if (tables.length < expectedTableCount) {
+    throw new NzSourceParseError(
+      'Infoshare',
+      `expected ${String(expectedTableCount)} table rows but parsed ${String(tables.length)}`
+    );
   }
   return { query: cleanHtmlText(queryMatch[1] ?? ''), totalResults, tables };
 }
@@ -192,7 +200,8 @@ function sessionHeaders(
  * @param options - Fetch implementation override for tests.
  * @returns The first page of table results.
  * @throws {NzSourceApiError} When Infoshare is unreachable or rejects the request.
- * @throws {NzSourceParseError} When a page does not look like the expected form.
+ * @throws {NzSourceParseError} When a page is not the expected form, or its
+ * table rows do not match the result count.
  */
 export async function searchInfoshareTables(
   query: string,

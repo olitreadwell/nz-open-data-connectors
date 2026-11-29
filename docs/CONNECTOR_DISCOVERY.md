@@ -324,8 +324,11 @@ The same requests returned these responses from an Auckland connection on
 - `stats-nz-geographic` reads the Koordinates layer search API used by
   datafinder. The response is a JSON array. The adapter keeps the layer id,
   title, url, type, first and latest publication dates, featured date, services
-  url, public access level, capabilities, and permissions. The default live
-  probe searches for "meshblock" and returns 100 layers.
+  url, public access level, capabilities, and permissions. The `url` field is
+  the API layer detail endpoint, not the human page. The detail response,
+  checked live on 2026-11-30, carries `url_html` and `url_canonical` for the
+  human page. The default live probe searches for "meshblock" and returns 100
+  layers.
 - `whanganui-geospatial` reads GeoNode API v2. The response is one page with
   `total`, `page`, `page_size`, and `datasets`. The adapter requests 100 rows,
   reports the catalogue total (257), and keeps each dataset's key, name, title,
@@ -531,7 +534,7 @@ and DigitalNZ's `rights_url` becomes `rightsUrl`.
 | `data-govt-datastore` | data.govt.nz, per resource | Decided on 2026-11-27 not to return a licence from the row response. `datastore_search` carries rows, fields and paging data, with no licence field. The licence sits on the parent dataset: `resource_show` returns `package_id` and `package_show` returns `license_id`, `license_title` and `license_url`. The TypeScript adapter returns `resourceId`; the Python and Ruby adapters return `resource_id`. Open the resource page for the dataset licence |
 | `mbie-open-data` | Ministry of Business, Innovation and Employment (MBIE), via data.govt.nz | Per dataset. The CKAN response carries `license_id`, `license_title`, `license_url`, `rights`, `author` and `organization.title`, and the adapter returns `licenseId`, `licenseTitle`, `licenseUrl`, `rights`, `author` and `organization`. Most datasets are CC-BY-4.0 or CC-BY-NZ-3.0; a few are "other" or blank. For rows where `license_url` is null and `rights` is present, `rights` is the only licence pointer |
 | `ade-search` | Stats NZ, Aotearoa Data Explorer | Per table. The search response carries no licence or terms field, and the adapter returns `dataflowId` so you can open the table. Decided on 2026-11-26 not to add publisher terms to the search result: the search index is not the data, and the terms belong to the table. Check the Stats NZ terms for the table you pull |
-| `infoshare` | Stats NZ, Infoshare | Decided on 2026-11-30 not to add a static licence. Stats NZ content is CC BY 4.0 unless the table page says otherwise, verified on `stats.govt.nz/about-us/copyright` on 2026-11-06. The search result carries title, table path and last-updated text, with no licence field. `tablePath` is the folder path inside Infoshare, not a table URL or stable table ID. Use the title and folder path to find the table before reuse |
+| `infoshare` | Stats NZ, Infoshare | Decided on 2026-11-30 not to add a static licence. Stats NZ content is CC BY 4.0 unless the table page says otherwise, verified on `stats.govt.nz/about-us/copyright` on 2026-11-06. The search result carries title, table path and last-updated text, with no licence field. `tablePath` is the folder path inside Infoshare. The adapter does not expose a stable table URL or table ID, although the raw results page's `__VIEWSTATE` field carries a `CommandArgument` `.px` table path such as `Work income and spending\Quarterly Employment Survey - QEM\QEM559201.px`. Use the title and folder path to find the table before reuse |
 | `digitalnz` | DigitalNZ (National Library), plus each contributing partner | Each record carries `rights`, `rights_url`, `copyright`, `content_partner`, `publisher`, `creator`, `contributor` and `usage`. Read them before reuse: they range from Creative Commons to all rights reserved. The adapter returns `rights`, `rightsUrl`, `copyright`, `publisher`, `creator`, `contributor` and `usage`, plus `contentPartner` as attribution. When `display_content_partner` is empty, `contentPartner` falls back to `content_partner`, then `publisher` |
 | `nz-gazette` | New Zealand Gazette through DigitalNZ | Each Gazette record carries the DigitalNZ rights fields. Read them before reuse |
 | `trademe` | Trade Me | Decided on 2026-11-29 not to add a licence. The live category response carried `Name`, `Number`, `Path`, `Subcategories`, `AreaOfBusiness` and `IsLeaf`, with no licence or terms field. The adapter returns the category tree. Check the Trade Me API terms |
@@ -547,7 +550,7 @@ and DigitalNZ's `rights_url` becomes `rightsUrl`.
 | `nzta-open-data` | Waka Kotahi open data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through; the first dataset is CC BY 4.0 and others carry custom terms |
 | `lris-basemaps` | Landcare Research, on the LRIS basemaps WMS | Decided on 2026-11-29 not to add a static licence. The WMS `Service` block declares `Fees: none`, an empty `AccessConstraints` value and Landcare Research New Zealand Limited as the contact organisation. It also lists a `copyright` layer, but its metadata carries no licence or reuse statement. The adapter returns `fees`, `accessConstraints`, `contactOrganization` and the layer list. Check the LRIS terms |
 | `niwa-rec` | NIWA, on the REC WMS | Decided on 2026-11-29 not to add a static licence. The WMS `Service` block declares `Fees: none`, `AccessConstraints: none` and NIWA IT Systems Development as the contact organisation, with no licence field. The adapter returns `fees`, `accessConstraints`, `contactOrganization` and the `rivers` layer. Check the NIWA terms |
-| `stats-nz-geographic` | Stats NZ Geographic Data Service, on the Koordinates platform | Decided on 2026-11-30 not to add a static licence. Stats NZ content is CC BY 4.0 unless the layer page says otherwise. The layer search carries `id`, `url`, title, dates, services and access fields, with no licence field. The adapter returns `id` and `url`, so open the layer page for the terms that apply |
+| `stats-nz-geographic` | Stats NZ Geographic Data Service, on the Koordinates platform | Decided on 2026-11-30 not to add a static licence. Stats NZ content is CC BY 4.0 unless the layer page says otherwise. The layer search carries `id`, `url`, title, dates, services and access fields, with no licence field. The adapter returns `id` and `url`. `url` is the API layer detail endpoint (`https://datafinder.stats.govt.nz/services/api/v1/layers/<id>/`), not the human page; fetch it and read `url_html` or `url_canonical` for the layer page, then check the terms |
 | `whanganui-geospatial` | Whanganui District Council, on GeoNode | Per dataset. The GeoNode API returns `license.identifier`, and the adapter passes it through as `licenseIdentifier`. Most captured values are `not_specified` or empty |
 | `christchurch-open-data` | Christchurch City Council open data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through. Most datasets point at CC BY 4.0; some carry custom council, Landcare, or Sentinel terms, and some are blank |
 | `auckland-transport-open-data` | Auckland Transport open GIS data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through. 42 of the 45 captured datasets point at CC BY 4.0; three are blank |
@@ -577,11 +580,13 @@ and `stats-nz-geographic` publish a default that a page or item can override,
 so they expose no adapter-level `license`. A fixed value would claim a licence
 for every page. The source supplies different item details: the object name and
 URL for `electricity-authority`, the table title and folder path for
-`infoshare`, and the layer ID and URL for `stats-nz-geographic`. Infoshare has
-no stable table URL or table ID in the search result, so use the title and path
-to find the table. The `license` field stays reserved for unconditional
-source-wide values, and `packages/nz-sources/src/registry.test.ts` pins the
-adapter set that carries it. The publisher-terms decisions are closed.
+`infoshare`, and the layer ID and API detail URL for `stats-nz-geographic`. The
+Infoshare adapter does not expose a stable table URL or table ID, so use the
+title and path to find the table. For `stats-nz-geographic`, `url` is the API
+layer detail endpoint, not the human page; fetch it and read `url_html` or
+`url_canonical` for the layer page. The `license` field stays reserved for
+unconditional source-wide values, and `packages/nz-sources/src/registry.test.ts`
+pins the adapter set that carries it. The publisher-terms decisions are closed.
 `ade-search`, `data-govt-datastore`, `lawa`, `linz`, `lris`,
 `lris-basemaps`, `mfe`, `niwa-rec`, `nzpam-geodata`, `nzta` and `trademe` are
 decided: the responses carry no adapter-wide terms field, or the terms vary

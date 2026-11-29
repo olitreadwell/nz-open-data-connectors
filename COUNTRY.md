@@ -119,12 +119,14 @@ credentials exist.
       page or item says otherwise. A fixed `license` would claim one licence
       for every page. The adapters return the item details the source supplies:
       the object name and URL for `electricity-authority`, the table title and
-      folder path for `infoshare`, and the layer ID and URL for
-      `stats-nz-geographic`. Infoshare does not expose a stable table URL or
-      table ID in the search result, so use the title and folder path to find
-      the table before reuse. `license` stays reserved for unconditional
-      source-wide values, and the registry test pins the adapter set that
-      carries it. See `docs/CONNECTOR_DISCOVERY.md`.
+      folder path for `infoshare`, and the layer ID and API detail URL for
+      `stats-nz-geographic`. The Infoshare adapter does not expose a stable
+      table URL or table ID, so use the title and folder path to find the table
+      before reuse. For `stats-nz-geographic`, `url` is the API detail
+      endpoint, not the human page; fetch it and read `url_html` or
+      `url_canonical` for the layer page. `license` stays reserved for
+      unconditional source-wide values, and the registry test pins the adapter
+      set that carries it. See `docs/CONNECTOR_DISCOVERY.md`.
 - [x] Decided not to expose publisher terms from `ade-search`. The live
       search response on 2026-11-26 carried only `numFound`, `start`,
       `dataflows`, `facets` and `highlighting`; each dataflow carried table

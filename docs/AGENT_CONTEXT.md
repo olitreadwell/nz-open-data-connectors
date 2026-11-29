@@ -89,9 +89,11 @@ pytest, ruff and mypy.
    and `nzor`. The default-licence decision is closed: `electricity-authority`,
    `infoshare` and `stats-nz-geographic` apply CC BY 4.0 unless a page or item
    says otherwise, so they expose no `license` and return the item details the
-   source supplies. Infoshare returns a title and folder path, not a stable
-   table URL or ID. `license` stays for unconditional source-wide values. The
-   publisher-terms question is closed.
+   source supplies. The Infoshare adapter returns a title and folder path; it
+   does not expose a stable table URL or ID. For `stats-nz-geographic`, `url`
+   is the API detail endpoint, not the human page; fetch it and read `url_html`
+   or `url_canonical` for the layer page. `license` stays for unconditional
+   source-wide values. The publisher-terms question is closed.
    `ade-search` is decided:
    its search response carries no terms field, so the adapter returns the
    table ID and the caller checks Stats NZ's terms for that table.
