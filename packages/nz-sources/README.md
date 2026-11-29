@@ -143,6 +143,16 @@ field in the API payload. Each TypeScript adapter exposes `license.title`,
 include the same value. The Python and Ruby ports expose the same fields for
 `geonet` and `nzor`.
 
+The `electricity-authority`, `infoshare` and `stats-nz-geographic` sources
+publish a default licence that a page or item can override, so they expose no
+adapter-level `license`. They return the item details the source supplies: the
+object name and URL for `electricity-authority`, the table title and folder path
+for `infoshare`, and the layer ID and API detail URL for `stats-nz-geographic`.
+The Infoshare adapter does not expose a stable table URL or table ID, so use the
+title and folder path to find the table before reuse. For
+`stats-nz-geographic`, `url` is the API layer detail endpoint, not the human
+page; fetch it and read `url_html` or `url_canonical` for the layer page.
+
 The `data-govt-datastore` response carries rows and no licence field. Its
 licence sits on the parent dataset, which takes two extra catalogue calls to
 reach, so the adapter returns `resourceId` and you open the resource page for
