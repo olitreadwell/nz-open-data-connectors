@@ -186,8 +186,9 @@ credentials exist.
 
 ## Not wired up
 
-Checked during the 2026-08-25 and 2026-11-08 discovery passes. See
-`docs/CONNECTOR_DISCOVERY.md` for the endpoints and the exact responses.
+Checked during the 2026-08-25 and 2026-11-08 discovery passes, with a
+blocked-source recheck on 2026-12-05. See `docs/CONNECTOR_DISCOVERY.md` for the
+endpoints and the exact responses.
 
 | Source | Why not |
 | --- | --- |
@@ -197,11 +198,14 @@ Checked during the 2026-08-25 and 2026-11-08 discovery passes. See
 | incidents.fireandemergency.nz | dead |
 | api.rbnz.govt.nz | 403, needs a key |
 | data.doc.govt.nz | dead |
-| Regional council hubs (Horizons, Waikato, HBRC, Environment Southland, Marlborough, West Coast) | blocked: 403, timeouts, or bad certificates |
-| Former council hub hosts (Auckland Council, BOPRC, NRC, GDC, TRC, Tasman) | DNS does not resolve |
-| MetService | no keyless JSON endpoint found |
+| Horizons `data-horizonsrc.opendata.arcgis.com` | recovered on 2026-12-05: DCAT 1.1 feed returns 71 datasets keyless; separate adapter candidate |
+| Environment Southland `data.es.govt.nz` | recovered on 2026-12-05: groundwater Data API returns JSON keyless; separate adapter candidate |
+| Regional council hubs (Waikato, HBRC, Marlborough, West Coast) | still blocked: timeouts, 404s, or a self-signed certificate |
+| Former council hub hosts (Auckland Council, BOPRC, NRC, GDC, TRC, Tasman) | DNS still does not resolve |
+| MetService | no keyless JSON endpoint found; `/publicData/` still 404 |
 | NIWA `api.niwa.co.nz` | needs a key |
 | NIWA DataHub | CKAN paths return 404; the canonical shop host does not resolve |
+| GNS `api.gns.cri.nz` | DNS still does not resolve |
 | New Zealand Legislation API | needs an API key from the Parliamentary Counsel Office |
 | Government consultation listing API | `https://www.govt.nz/api/v2/consultation/list` returns HTTP 500 for public requests; catalogue page still lists it |
 | Government A-Z directory API | `https://www.govt.nz/api/v2/organisation/list` returns HTTP 500 for public requests; catalogue page still lists it |

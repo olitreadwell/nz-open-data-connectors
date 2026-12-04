@@ -42,28 +42,77 @@ curl -sS -L -A "$UA" -H "Accept: application/json" \
 
 ## Findings table
 
-| Source | Status | Notes |
-| --- | --- | --- |
-| LAWA `lawa.org.nz` | LIVE | Umbraco JSON API under `/umbraco/api/`. `RiverQualitySites`, `swimsites`, `GetAllLakeSites` all return JSON keyless. `FlowSites`, `MonitoringSites`, `flowstats` return `[]`; `airservice/getLatestSample` 404s. |
-| MfE Data Service `data.mfe.govt.nz` | LIVE | Koordinates platform. `/services/api/v1/layers?search=...` works keyless. `/arcgis/rest/services?f=pjson` returns "Output format not supported" (no ArcGIS REST). |
-| LRIS `lris.scinfo.org.nz` (Landcare Research) | LIVE | Koordinates platform. `/services/api/v1/layers?search=...` works keyless. |
-| Waka Kotahi `journeys.nzta.govt.nz` | LIVE | `/api/hotspots` returns JSON only with `Accept: application/json` header; otherwise 400 "API only accepts JSON requests". Holiday journey hotspots as GeoJSON. |
-| Horizons `data.horizons.govt.nz` | BLOCKED | Redirects to ArcGIS Hub portal HTML; no keyless JSON API found. |
-| ECan `data.ecan.govt.nz` | LIVE | Portal HTML catalogue at `/Catalogue/Search`, 60 datasets over 6 pages. `/data/<id>/JSON` returns keyless rows. The ArcGIS REST path at the portal host still answers 403; the GIS server is separate. |
-| Waikato `data.waikatoregion.govt.nz` | BLOCKED | Connection timeout. |
-| HBRC `data.hbrc.govt.nz` | BLOCKED | 404 on ArcGIS REST services. |
-| Environment Southland `data.es.govt.nz` | BLOCKED | 404 on ArcGIS REST services. |
-| Marlborough `data.marlborough.govt.nz` | BLOCKED | SSL certificate error. |
-| West Coast `data.wcrc.govt.nz` | BLOCKED | Self-signed certificate. |
-| Auckland Council `data.lbr.aucklandcouncil.govt.nz` | DEAD | DNS does not resolve. |
-| BOPRC `data.boprc.govt.nz` | DEAD | DNS does not resolve. |
-| NRC `data.nrc.govt.nz` | DEAD | DNS does not resolve. |
-| GDC `data.gdc.govt.nz` | DEAD | DNS does not resolve. |
-| TRC `data.trc.govt.nz` | DEAD | DNS does not resolve. |
-| Tasman `data.tasman.govt.nz` | DEAD | DNS does not resolve. |
-| Metservice | BLOCKED | SPA bundle reveals no simple keyless JSON endpoint; `publicData` paths 404. |
-| NIWA `api.niwa.co.nz` | KEYED | Requires API key; skipped. |
-| GNS `api.gns.cri.nz` | DEAD | DNS does not resolve. |
+| Source | Status | Probe date | Result |
+| --- | --- | --- | --- |
+| LAWA `lawa.org.nz` | LIVE | 2026-08-25 | Umbraco JSON API under `/umbraco/api/`. `RiverQualitySites`, `swimsites`, `GetAllLakeSites` all return JSON keyless. `FlowSites`, `MonitoringSites`, `flowstats` return `[]`; `airservice/getLatestSample` 404s. |
+| MfE Data Service `data.mfe.govt.nz` | LIVE | 2026-08-25 | Koordinates platform. `/services/api/v1/layers?search=...` works keyless. `/arcgis/rest/services?f=pjson` returns "Output format not supported" (no ArcGIS REST). |
+| LRIS `lris.scinfo.org.nz` (Landcare Research) | LIVE | 2026-08-25 | Koordinates platform. `/services/api/v1/layers?search=...` works keyless. |
+| Waka Kotahi `journeys.nzta.govt.nz` | LIVE | 2026-08-25 | `/api/hotspots` returns JSON only with `Accept: application/json` header; otherwise 400 "API only accepts JSON requests". Holiday journey hotspots as GeoJSON. |
+| Horizons `data.horizons.govt.nz` | RECOVERED | 2026-12-05 | The old host redirects to `https://data-horizonsrc.opendata.arcgis.com/`. Its DCAT 1.1 feed at `/api/feed/dcat-us/1.1.json` returned HTTP 200 JSON, 334,796 bytes and 71 datasets. Separate adapter candidate; no adapter added here. |
+| ECan `data.ecan.govt.nz` | LIVE | 2026-11-18 | Portal HTML catalogue at `/Catalogue/Search`, 60 datasets over 6 pages. `/data/<id>/JSON` returns keyless rows. The ArcGIS REST path at the portal host still answers 403; the GIS server is separate. |
+| Waikato `data.waikatoregion.govt.nz` | BLOCKED | 2026-12-05 | Connection timed out after 15 seconds. |
+| HBRC `data.hbrc.govt.nz` | BLOCKED | 2026-12-05 | The root returns an IIS placeholder page. `/arcgis/rest/services?f=pjson` and `/api/feed/dcat-us/1.1.json` both return HTTP 404. |
+| Environment Southland `data.es.govt.nz` | RECOVERED | 2026-12-05 | The host now serves the Environment Southland Data API. `/api/well/F46-0184?format=json` returned HTTP 200 JSON keyless, 320,824 bytes. The API asks for one second between requests. Separate adapter candidate; no adapter added here. |
+| Marlborough `data.marlborough.govt.nz` | BLOCKED | 2026-12-05 | The certificate error is gone and the root returns an IIS placeholder page. `/arcgis/rest/services?f=pjson` and `/api/feed/dcat-us/1.1.json` both return HTTP 404. |
+| West Coast `data.wcrc.govt.nz` | BLOCKED | 2026-12-05 | Still a self-signed certificate in the certificate chain; curl error 60. |
+| Auckland Council `data.lbr.aucklandcouncil.govt.nz` | DEAD | 2026-12-05 | DNS still does not resolve. |
+| BOPRC `data.boprc.govt.nz` | DEAD | 2026-12-05 | DNS still does not resolve. |
+| NRC `data.nrc.govt.nz` | DEAD | 2026-12-05 | DNS still does not resolve. |
+| GDC `data.gdc.govt.nz` | DEAD | 2026-12-05 | DNS still does not resolve. |
+| TRC `data.trc.govt.nz` | DEAD | 2026-12-05 | DNS still does not resolve. |
+| Tasman `data.tasman.govt.nz` | DEAD | 2026-12-05 | DNS still does not resolve. |
+| Metservice | BLOCKED | 2026-12-05 | The homepage returns HTTP 200. `/publicData/` still returns HTTP 404, and no keyless JSON endpoint was found. |
+| NIWA `api.niwa.co.nz` | KEYED | 2026-08-25 | Requires API key; skipped. |
+| GNS `api.gns.cri.nz` | DEAD | 2026-12-05 | DNS still does not resolve. |
+
+## 2026-12-05 recheck of blocked and dead sources
+
+Rechecked the 14 sources below from this machine on 2026-12-05. Two have
+recovered. Horizons now publishes an ArcGIS Hub DCAT feed, and Environment
+Southland now publishes a groundwater Data API. Each recovery needs its own
+adapter candidate. This pass only records the evidence.
+
+### Exact probe commands
+
+```sh
+UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
+probe() {
+  local label="$1" url="$2"
+  printf '%s: ' "$label"
+  curl -sS -L -A "$UA" --connect-timeout 15 --max-time 30 \
+    -o /dev/null -w '%{http_code} %{content_type} %{url_effective}\n' "$url"
+}
+
+probe "Horizons" "https://data.horizons.govt.nz/"
+probe "Horizons DCAT feed" "https://data-horizonsrc.opendata.arcgis.com/api/feed/dcat-us/1.1.json"
+curl -sS -L -A "$UA" \
+  "https://data-horizonsrc.opendata.arcgis.com/api/feed/dcat-us/1.1.json" |
+  jq '.dataset | length'
+probe "Waikato" "https://data.waikatoregion.govt.nz/"
+probe "HBRC root" "https://data.hbrc.govt.nz/"
+probe "HBRC ArcGIS REST" "https://data.hbrc.govt.nz/arcgis/rest/services?f=pjson"
+probe "HBRC DCAT feed" "https://data.hbrc.govt.nz/api/feed/dcat-us/1.1.json"
+probe "Environment Southland root" "https://data.es.govt.nz/"
+probe "Environment Southland groundwater JSON" "https://data.es.govt.nz/api/well/F46-0184?format=json"
+probe "Marlborough root" "https://data.marlborough.govt.nz/"
+probe "Marlborough ArcGIS REST" "https://data.marlborough.govt.nz/arcgis/rest/services?f=pjson"
+probe "Marlborough DCAT feed" "https://data.marlborough.govt.nz/api/feed/dcat-us/1.1.json"
+probe "West Coast" "https://data.wcrc.govt.nz/"
+probe "Metservice" "https://www.metservice.com/"
+probe "Metservice publicData" "https://www.metservice.com/publicData/"
+
+for host in \
+  data.lbr.aucklandcouncil.govt.nz \
+  data.boprc.govt.nz \
+  data.nrc.govt.nz \
+  data.gdc.govt.nz \
+  data.trc.govt.nz \
+  data.tasman.govt.nz \
+  api.gns.cri.nz; do
+  probe "$host" "https://$host/"
+done
+```
 
 ## Already ruled out (from mission, not retried)
 
