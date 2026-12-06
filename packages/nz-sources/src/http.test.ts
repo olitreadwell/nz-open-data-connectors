@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { NzSourceApiError } from './errors.js';
 import { DEFAULT_TIMEOUT_MS, httpGet, httpPost, USER_AGENT } from './http.js';
@@ -125,6 +125,106 @@ describe('httpGet', () => {
     expect((failure as NzSourceApiError).retryable).toBe(true);
   });
 
+  it('makes one attempt by default', async () => {
+    const { impl, calls } = recordingFetch(() => new Response('later', { status: 503 }));
+    await httpGet('Test source', URL_UNDER_TEST, { fetchImpl: impl }).catch(() => undefined);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('retries a 429 and returns the next successful response', async () => {
+    let calls = 0;
+    const impl: typeof globalThis.fetch = async () => {
+      calls += 1;
+      return calls === 1
+        ? new Response('slow down', { status: 429 })
+        : new Response('ok', { status: 200 });
+    };
+
+    const response = await httpGet('Test source', URL_UNDER_TEST, {
+      fetchImpl: impl,
+      retries: 1,
+      retryDelayMs: 1,
+    });
+
+    expect(response.status).toBe(200);
+    expect(calls).toBe(2);
+  });
+
+  it('stops after the retries are exhausted and reports the last failure', async () => {
+    let calls = 0;
+    const impl: typeof globalThis.fetch = async () => {
+      calls += 1;
+      return new Response('later', { status: 503 });
+    };
+
+    const failure = await httpGet('Test source', URL_UNDER_TEST, {
+      fetchImpl: impl,
+      retries: 2,
+      retryDelayMs: 1,
+    }).catch((error: unknown) => error);
+
+    expect(calls).toBe(3);
+    expect(failure).toBeInstanceOf(NzSourceApiError);
+    expect((failure as NzSourceApiError).status).toBe(503);
+    expect((failure as NzSourceApiError).retryable).toBe(true);
+  });
+
+  it('does not retry a non-retryable 404', async () => {
+    let calls = 0;
+    const impl: typeof globalThis.fetch = async () => {
+      calls += 1;
+      return new Response('gone', { status: 404 });
+    };
+
+    const failure = await httpGet('Test source', URL_UNDER_TEST, {
+      fetchImpl: impl,
+      retries: 3,
+      retryDelayMs: 1,
+    }).catch((error: unknown) => error);
+
+    expect(calls).toBe(1);
+    expect(failure).toBeInstanceOf(NzSourceApiError);
+    expect((failure as NzSourceApiError).status).toBe(404);
+    expect((failure as NzSourceApiError).retryable).toBe(false);
+  });
+
+  it('doubles the delay after each attempt', async () => {
+    vi.useFakeTimers();
+    try {
+      const attempts: number[] = [];
+      const impl: typeof globalThis.fetch = async () => {
+        attempts.push(Date.now());
+        return new Response('slow down', { status: 429 });
+      };
+
+      const failure = httpGet('Test source', URL_UNDER_TEST, {
+        fetchImpl: impl,
+        retries: 2,
+        retryDelayMs: 100,
+      }).catch((error: unknown) => error);
+
+      await vi.advanceTimersByTimeAsync(0);
+      expect(attempts).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(99);
+      expect(attempts).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(attempts).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(199);
+      expect(attempts).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(attempts).toHaveLength(3);
+
+      const firstAttempt = attempts[0] ?? 0;
+      const secondAttempt = attempts[1] ?? 0;
+      const thirdAttempt = attempts[2] ?? 0;
+      expect(secondAttempt - firstAttempt).toBe(100);
+      expect(thirdAttempt - secondAttempt).toBe(200);
+      expect(await failure).toBeInstanceOf(NzSourceApiError);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('reports a network failure as retryable', async () => {
     const impl: typeof globalThis.fetch = async () => {
       throw new Error('ECONNREFUSED');
@@ -134,6 +234,26 @@ describe('httpGet', () => {
     );
     expect(failure).toBeInstanceOf(NzSourceApiError);
     expect((failure as NzSourceApiError).retryable).toBe(true);
+  });
+
+  it('retries a network failure', async () => {
+    let calls = 0;
+    const impl: typeof globalThis.fetch = async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw new Error('ECONNRESET');
+      }
+      return new Response('ok', { status: 200 });
+    };
+
+    const response = await httpGet('Test source', URL_UNDER_TEST, {
+      fetchImpl: impl,
+      retries: 1,
+      retryDelayMs: 1,
+    });
+
+    expect(response.status).toBe(200);
+    expect(calls).toBe(2);
   });
 
   it('aborts a request that outlives the timeout', async () => {

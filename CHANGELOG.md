@@ -24,6 +24,9 @@
   geographic data, Wellington City open data, and Whanganui geospatial data.
 - Connectors: add a keyless Environment Canterbury open data adapter for the
   portal catalogue and its dataset JSON exports.
+- Connectors: `httpGet` accepts opt-in `retries` and `retryDelayMs`. Retries
+  default to zero; when enabled, only 429, 5xx, timeout and network failures
+  retry, and the delay doubles after each attempt.
 - Python and Ruby ports: match TypeScript redirect credential handling and CSV and SDMX parsing.
 - MCP: add named tools for every registered source, probe only requested ids, reject unknown ids, and read the server version from package.json.
 
