@@ -12,6 +12,12 @@ export const USER_AGENT = 'nz-open-data-connectors (Language=TypeScript)';
 /** Per-request timeout in milliseconds, applied to every adapter. */
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
+/** Retries are opt-in so existing adapters keep one attempt per call. */
+const DEFAULT_RETRIES = 0;
+
+/** Base delay between retries for adapters that opt in. */
+const DEFAULT_RETRY_DELAY_MS = 1_000;
+
 /** Redirects followed before a request is treated as a redirect loop. */
 export const MAX_REDIRECTS = 20;
 
@@ -90,10 +96,14 @@ export interface HttpGetOptions {
   headers?: Record<string, string> | undefined;
   /** Overrides {@link DEFAULT_TIMEOUT_MS}. */
   timeoutMs?: number | undefined;
+  /** How many times a retryable failure is attempted again. Defaults to 0. */
+  retries?: number | undefined;
+  /** Base delay between retry attempts, doubled each time. Defaults to 1000ms. */
+  retryDelayMs?: number | undefined;
 }
 
-/** Options shared by the POST helper. */
-export interface HttpPostOptions extends HttpGetOptions {
+/** Options shared by the POST helper, which does not retry. */
+export interface HttpPostOptions extends Omit<HttpGetOptions, 'retries' | 'retryDelayMs'> {
   /** Redirect mode, e.g. `manual` when the caller must read the `location`. */
   redirect?: RequestRedirect | undefined;
 }
@@ -127,10 +137,12 @@ function buildRequestHeaders(extra: Record<string, string> | undefined): Record<
  * Every adapter goes through here so that three things happen the same way
  * for all 31 sources: a `user-agent` identifies the client, a timeout aborts
  * a request that hangs, and a failure carries whether retrying is worthwhile.
+ * Retries are opt-in: they default to zero, and a retry waits
+ * `retryDelayMs`, doubled on each later attempt.
  *
  * @param source - Source name used in the error message, e.g. "GeoNet".
  * @param url - Absolute URL or URL object to fetch.
- * @param options - Fetch override, extra headers, and timeout.
+ * @param options - Fetch override, extra headers, timeout, and retry policy.
  * @returns The response, already checked for a successful status.
  * @throws {NzSourceApiError} On a non-2xx status, an abort, or a network error.
  */
@@ -139,7 +151,7 @@ export async function httpGet(
   url: string | URL,
   options: HttpGetOptions = {}
 ): Promise<Response> {
-  return request(source, url, {}, options, false, true);
+  return requestWithRetry(source, url, {}, options, false, true);
 }
 
 /**
@@ -167,6 +179,30 @@ export async function httpPost(
     init.redirect = options.redirect;
   }
   return request(source, url, init, options, true, false);
+}
+
+/** Runs a request, retrying only the failures marked retryable. */
+async function requestWithRetry(
+  source: string,
+  url: string | URL,
+  init: RequestInit,
+  options: HttpGetOptions,
+  acceptRedirect: boolean,
+  followRedirects: boolean
+): Promise<Response> {
+  const attempts = Math.max(0, options.retries ?? DEFAULT_RETRIES) + 1;
+  const retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await request(source, url, init, options, acceptRedirect, followRedirects);
+    } catch (error) {
+      const retryable = error instanceof NzSourceApiError && error.retryable;
+      if (!retryable || attempt >= attempts - 1) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs * 2 ** attempt));
+    }
+  }
 }
 
 /** Drops entity headers when a redirect turns a request into a GET. */

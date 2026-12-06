@@ -52,7 +52,10 @@ Live fetches go through the shared helper in
 seconds, and marks HTTP 429, HTTP 5xx and network failures as `retryable` on
 the thrown `NzSourceApiError`, with the HTTP status attached. Adapters pass
 their own headers (LINZ sends `x-api-key`, Waka Kotahi sends
-`Accept: application/json`) and the helper merges them.
+`Accept: application/json`) and the helper merges them. `httpGet` also accepts
+opt-in `retries` and `retryDelayMs`. Retries default to zero, so existing
+adapters still make one attempt per call. When enabled, only 429, 5xx, timeout
+and network failures are retried, and the delay doubles after each attempt.
 
 ## Media search
 
