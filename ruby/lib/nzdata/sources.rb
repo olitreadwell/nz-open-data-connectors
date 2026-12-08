@@ -442,7 +442,7 @@ module Nzdata
 
   # --- Registry ----------------------------------------------------------
 
-  NZ_DATA_SOURCES = [
+  BASE_DATA_SOURCES = [
     geonet_adapter,
     data_govt_nz_adapter,
     data_govt_datastore_adapter,
@@ -452,6 +452,12 @@ module Nzdata
     nzor_adapter,
     linz_adapter
   ].freeze
+
+  def port_adapters
+    @port_adapters ||= []
+  end
+
+  def base_source(source_id) = BASE_DATA_SOURCES.find { |source| source.id == source_id }
 
   def get_nz_data_source(source_id)
     NZ_DATA_SOURCES.find { |source| source.id == source_id }
@@ -484,3 +490,5 @@ module Nzdata
     NZ_DATA_SOURCES.map { |source| probe_nz_data_source(source, api_keys[source.id]) }
   end
 end
+
+require_relative 'port_registry'

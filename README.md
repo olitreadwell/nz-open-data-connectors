@@ -48,8 +48,8 @@ The data is not ours. Each publisher keeps its own terms. The short version:
   source-wide licence and no licence field in the API payload. The TypeScript
   source list returns `license.title`, `license.url` and `license.attribution`
   for `charities-register`, `ev-roam`, `geonet`, `geonet-felt-rapid` and
-  `nzor`. The Python and Ruby ports carry `geonet` and `nzor` and expose the
-  same three fields on their adapters.
+  `nzor`. The Python and Ruby ports expose the same three fields on their
+  adapters.
 - **Default licence**: `electricity-authority`, `infoshare` and
   `stats-nz-geographic` apply CC BY 4.0 unless a page says otherwise. They
   return no `license`, only item details. Infoshare gives a title and folder
@@ -367,19 +367,11 @@ Unit tests use committed fixture snapshots pulled from the live APIs, so they ru
 PyPI or RubyGems yet, so install from the repo. The publish workflows exist and
 fire on `python-v*` and `ruby-v*` tags when a maintainer cuts a release.
 
-Both ports mirror part of the TypeScript surface. They carry a subset of the
-adapters, the same Stats NZ client, the same fixture-based tests, and opt-in
-live smoke tests. The adapters the ports do not carry yet are `arcgis`, `auckland-museum`,
-`auckland-transport-open-data`, `canterbury-maps`, `charities-register`,
-`christchurch-open-data`, `electricity-authority`, `ev-roam`,
-`geonet-felt-rapid`, `infoshare`, `lawa`, `lris`, `lris-basemaps`,
-`mbie-open-data`, `mfe`, `niwa-rec`, `nz-gazette`, `nzpam-geodata`, `nzta`,
-`nzta-open-data`, `stats-nz-geographic`, `wellington-city-open-data` and
-`whanganui-geospatial`.
-Each port
-has its own quality gates (`ruff` + `mypy` + coverage for Python, `rubocop` +
-coverage for Ruby) enforced in CI. See each directory's README for quickstarts
-and publishing steps.
+Both ports mirror the TypeScript adapter registry. They carry all 32 adapters,
+the same Stats NZ client, the same fixture-based tests, and opt-in live smoke
+tests. Each port has its own quality gates (`ruff` + `mypy` + coverage for
+Python, `rubocop` + coverage for Ruby) enforced in CI. See each directory's
+README for quickstarts and publishing steps.
 
 ## Run the API in Docker
 

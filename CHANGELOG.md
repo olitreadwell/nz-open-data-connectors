@@ -10,6 +10,9 @@
 
 ## Unreleased
 
+- Python and Ruby ports: carry all 32 TypeScript adapters, each with a fetcher,
+  parser, committed fixture and offline test. The port registries now match
+  the TypeScript registry id list exactly.
 - Connectors: expose source-wide `license` metadata for Charities Register,
   EV Roam, GeoNet, GeoNet felt rapid reports and NZOR. The API, CLI and MCP
   source lists include it. `nz-sources` is 0.3.0.
