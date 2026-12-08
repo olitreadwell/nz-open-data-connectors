@@ -5,9 +5,17 @@ require 'socket'
 
 describe Nzdata do
   describe 'registry' do
-    it 'lists eight sources in order' do
+    it 'matches the TypeScript registry id list in order' do
       ids = Nzdata::NZ_DATA_SOURCES.map(&:id)
-      _(ids).must_equal %w[geonet data-govt-nz data-govt-datastore ade-search digitalnz trademe nzor linz]
+      _(ids).must_equal %w[
+        geonet geonet-felt-rapid data-govt-nz data-govt-datastore ade-search infoshare
+        digitalnz nz-gazette trademe nzor linz arcgis auckland-museum lawa
+        charities-register mbie-open-data mfe lris lris-basemaps niwa-rec
+        stats-nz-geographic whanganui-geospatial christchurch-open-data
+        auckland-transport-open-data nzta nzta-open-data canterbury-maps
+        wellington-city-open-data environment-canterbury-open-data
+        electricity-authority ev-roam nzpam-geodata
+      ]
     end
 
     it 'gives every source a name, auth, and description' do
@@ -20,6 +28,8 @@ describe Nzdata do
 
     it 'finds a source by id and misses unknown ids' do
       _(Nzdata.get_nz_data_source('linz')).wont_be_nil
+      _(Nzdata.get_nz_data_source('lawa')).wont_be_nil
+      _(Nzdata.get_nz_data_source('nzpam-geodata')).wont_be_nil
       _(Nzdata.get_nz_data_source('not-a-source')).must_be_nil
     end
 
@@ -90,6 +100,8 @@ describe Nzdata do
     it 'loads a fixture for every adapter' do
       Nzdata::NZ_DATA_SOURCES.each do |source|
         _(source.load_fixture.call).wont_be_nil
+        _(source.parse.respond_to?(:call)).must_equal true
+        _(source.fetch_live.respond_to?(:call)).must_equal true
       end
     end
   end
@@ -409,5 +421,202 @@ describe Nzdata do
       )
       _(headers).must_equal('Ocp-Apim-Subscription-Key' => 'secret')
     end
+  end
+end
+
+describe 'port gap adapters' do
+  def json(name)
+    Nzdata.read_fixture_json(name)
+  end
+
+  def text(name)
+    Nzdata.read_fixture_text(name)
+  end
+
+  it 'parses the GeoNet felt rapid fixture' do
+    result = Nzdata.parse_geonet_felt_rapid(json('geonet-felt-rapid-2026-11-16.json'))
+    _(result.count).must_equal 4
+    _(result.by_mmi).must_equal('4' => 1, '3' => 3)
+    _(result.points.first.latitude).must_be_close_to(-43.525085, 0.000001)
+    _(result.points.first.longitude).must_be_close_to(172.578735, 0.000001)
+  end
+
+  it 'parses the Infoshare fixture' do
+    result = Nzdata.parse_infoshare_search_results(text('infoshare-search-employment-2026-11-06.html'))
+    _(result.query).must_equal 'employment'
+    _(result.total_results).must_equal 180
+    _(result.tables.length).must_equal 20
+    _(result.tables.first.title).must_include 'Filled Jobs'
+    _(result.tables.first.table_path).must_equal 'Work income and spending\\Quarterly Employment Survey - QEM'
+  end
+
+  it 'parses the Gazette fixture through DigitalNZ' do
+    notices = Nzdata.parse_digital_nz_records(json('nz-gazette-2026-11-16.json'))
+    _(notices.length).must_equal 20
+    _(notices.first.title).must_include 'SEASONS SHIPPING LIMITED'
+  end
+
+  it 'parses the ArcGIS Hub fixtures' do
+    datasets = Nzdata.parse_arcgis_hub_datasets(
+      json('arcgis-hub-data-aucklandcouncil.opendata.arcgis.com-datasets-parks-2026-08-25.json')
+    )
+    park = datasets.find { |item| item.title == 'Park Extents' }
+    _(park.source).must_equal 'Auckland Council'
+    _(park.license).must_equal 'CC-BY-4.0'
+    collections = Nzdata.parse_arcgis_hub_collections(
+      json('arcgis-hub-data-aucklandcouncil.opendata.arcgis.com-collections-2026-08-25.json')
+    )
+    _(collections.length).must_be :>, 0
+  end
+
+  it 'parses the Auckland Museum fixture' do
+    result = Nzdata.parse_auckland_museum_records(json('auckland-museum-ice-axe-2026-11-16.json'))
+    _(result.total).must_equal 10_000
+    _(result.records.length).must_equal 20
+    _(result.records.first.title).must_equal 'axe, ice'
+    _(result.records.first.contributors).must_equal ['Simond, Claudius', 'Simond Chamonix']
+    _(result.records.first.primary_representation).must_equal 'http://api.aucklandmuseum.com/id/media/v/232518'
+  end
+
+  it 'parses the LAWA fixture' do
+    sites = Nzdata.parse_lawa_river_quality_sites(json('lawa-river-quality-sites-2026-08-25.json'))
+    _(sites.length).must_be :>, 1000
+    _(sites.first.id).must_equal 7787
+    _(sites.first.name).must_equal 'Awanui at FNDC'
+    _(sites.none? { |site| site.code == 'NORTHLAND' }).must_equal true
+  end
+
+  it 'parses the Charities Register fixture' do
+    result = Nzdata.parse_charities_register(json('charities-register-red-cross-2026-11-16.json'))
+    _(result.count).must_equal 3
+    _(result.organisations.first.organisation_id).must_equal 39_075
+    _(result.organisations.first.city).must_equal 'Wellington'
+    stratford = result.organisations.find { |item| item.name == 'Stratford Red Cross' }
+    _(stratford.registration_date).must_equal '2008-06-30T00:00:00Z'
+  end
+
+  it 'parses the MBIE fixture' do
+    result = Nzdata.parse_mbie_open_data_datasets(json('mbie-open-data-2026-11-07.json'))
+    _(result.count).must_equal 34
+    _(result.datasets.first.license_id).must_equal 'CC-BY-4.0'
+    _(result.datasets.first.resources.length).must_equal 3
+    _(result.datasets.first.resources.first.format).must_equal 'CSV'
+  end
+
+  it 'parses the LRIS and MfE layer fixtures' do
+    lris = Nzdata.parse_lris_layers(json('lris-layer-search-soil-2026-08-25.json'))
+    mfe = Nzdata.parse_mfe_layers(json('mfe-layer-search-water-2026-08-25.json'))
+    _(lris.first.id).must_equal 123_148
+    _(lris.first.public_access).must_equal 'download'
+    _(mfe.first.id).must_equal 117_733
+    _(mfe.first.public_access).must_equal 'download'
+  end
+
+  it 'parses the WMS fixtures' do
+    lris = Nzdata.parse_lris_basemaps(text('lris-basemaps-wms-2026-11-08.xml'))
+    niwa = Nzdata.parse_niwa_rec_capabilities(text('niwa-rec-wms-2026-11-08.xml'))
+    _(lris.version).must_equal '1.3.0'
+    _(lris.layers.length).must_equal 12
+    _(lris.layers.first.name).must_equal 'ext_basemap'
+    _(lris.layers.first.geographic_bounds.west).must_be_close_to 164.843, 0.001
+    _(niwa.layers.first.name).must_equal 'rivers'
+    _(niwa.layers.first.crs).must_equal ['EPSG:3857', 'CRS:84']
+  end
+
+  it 'parses the Stats NZ Geographic fixture' do
+    layers = Nzdata.parse_stats_nz_geographic_layers(
+      json('stats-nz-geographic-meshblock-2026-11-08.json')
+    )
+    _(layers.length).must_equal 100
+    _(layers.first.id).must_equal 122_741
+    _(layers.first.title).must_equal 'General Electorates 2025'
+    _(layers.first.featured_at).must_be_nil
+  end
+
+  it 'parses the Whanganui fixture' do
+    result = Nzdata.parse_whanganui_geonode_datasets(json('whanganui-geonode-datasets-2026-11-08.json'))
+    _(result.total).must_equal 257
+    _(result.datasets.length).must_equal 100
+    _(result.datasets.first.key).must_equal '686'
+    _(result.datasets.first.extent.srid).must_equal 'EPSG:4326'
+    missing = result.datasets.find { |item| item.name == 'catchment_managment_areas' }
+    _(missing.license_identifier).must_equal ''
+  end
+
+  it 'parses the DCAT catalogue fixtures' do
+    auckland = Nzdata.parse_auckland_transport_open_data_catalogue(
+      json('auckland-transport-open-data-2026-11-08.json')
+    )
+    canterbury = Nzdata.parse_canterbury_maps_catalogue(json('canterbury-maps-2026-11-08.json'))
+    christchurch = Nzdata.parse_christchurch_open_data_catalogue(
+      json('christchurch-open-data-2026-11-08.json')
+    )
+    nzta = Nzdata.parse_nzta_open_data_catalogue(json('nzta-open-data-2026-10-05.json'))
+    wellington = Nzdata.parse_wellington_city_open_data_catalogue(
+      json('wellington-city-open-data-2026-11-08.json')
+    )
+    _(auckland.count).must_equal 45
+    _(canterbury.count).must_equal 480
+    _(canterbury.datasets.first.contact_email).must_equal 'info@canterburymaps.govt.nz'
+    _(christchurch.count).must_equal 478
+    _(nzta.count).must_equal 36
+    _(nzta.datasets.first.title).must_equal 'EV Roam charging stations'
+    _(wellington.count).must_equal 481
+    _(wellington.datasets.first.themes).must_equal ['geospatial']
+  end
+
+  it 'parses the Waka Kotahi hotspot fixture' do
+    hotspots = Nzdata.parse_nzta_holiday_hotspots(json('nzta-holiday-hotspots-2026-08-25.json'))
+    _(hotspots.length).must_be :>, 50
+    _(hotspots.first.holiday_name).must_include 'Waitangi'
+    _(hotspots.first.region_title).must_equal 'Auckland'
+  end
+
+  it 'parses the Environment Canterbury fixtures' do
+    page = Nzdata.parse_ecan_catalogue_page(
+      text('environment-canterbury-open-data-catalogue-2026-11-18.html')
+    )
+    _(page.total).must_equal 60
+    _(page.datasets.length).must_equal 10
+    _(page.datasets.first.method_id).must_equal 171
+    _(page.datasets.first.formats).must_equal %w[CSV XML JSON JSONP]
+    _(page.license_url).must_equal 'https://creativecommons.org/licenses/by/4.0/'
+    rows = Nzdata.parse_ecan_dataset_rows(
+      json('environment-canterbury-open-data-air-quality-sites-2026-11-18.json')
+    )
+    _(rows.length).must_equal 18
+    _(rows.first['SiteName']).must_equal 'Ashburton'
+  end
+
+  it 'parses the Electricity Authority fixture' do
+    result = Nzdata.parse_electricity_authority_datasets(
+      text('electricity-authority-datasets-2026-11-08.xml')
+    )
+    _(result.container).must_equal 'https://emidatasets.blob.core.windows.net/publicdata'
+    _(result.objects.length).must_equal 3941
+    _(result.objects.first.name).must_equal 'Datasets'
+    _(result.objects.find { |item| item.name.end_with?('.csv') }.content_length).must_equal 72_963
+  end
+
+  it 'parses the EV Roam fixture' do
+    result = Nzdata.parse_ev_roam_charging_stations(json('ev-roam-charging-stations-2026-11-16.json'))
+    _(result.count).must_equal 639
+    _(result.stations.first.object_id_value).must_equal 745_524
+    _(result.stations.first.date_first_operational).must_equal '2021-03-25T00:00:00.000Z'
+    _(result.stations.first.latitude).must_be_close_to(-36.964886, 0.00001)
+  end
+
+  it 'parses the NZPAM fixture' do
+    result = Nzdata.parse_nzpam_geodata_services(json('nzpam-geodata-services-2026-11-08.json'))
+    _(result.current_version).must_equal '11.5'
+    _(result.services.length).must_equal 13
+    _(result.services.first.type).must_equal 'MapServer'
+  end
+
+  it 'rejects wrong payload shapes' do
+    _(-> { Nzdata.parse_geonet_felt_rapid('features' => []) }).must_raise Nzdata::NzSourceParseError
+    _(-> { Nzdata.parse_ecan_catalogue_page('<html>not found</html>') }).must_raise Nzdata::NzSourceParseError
+    _(-> { Nzdata.parse_charities_register('results' => []) }).must_raise Nzdata::NzSourceParseError
+    _(-> { Nzdata.parse_ecan_dataset_rows('data' => { 'item' => [{ 'Msg' => {} }] }) }).must_raise Nzdata::NzSourceParseError
   end
 end

@@ -7,6 +7,7 @@ committed fixture for tests. A live fetch never falls back to the fixture.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import os
 import tempfile
@@ -774,16 +775,44 @@ trademe_adapter = NzDataAdapter(
 # --- Registry --------------------------------------------------------------
 
 
+_port_sources = importlib.import_module(".port_sources", __package__)
+
+
 NZ_DATA_SOURCES: List[NzDataAdapter] = [
     geonet_adapter,
+    _port_sources.geonet_felt_rapid_adapter,
     data_govt_nz_adapter,
     data_govt_datastore_adapter,
     ade_search_adapter,
+    _port_sources.infoshare_adapter,
     digital_nz_adapter,
+    _port_sources.nz_gazette_adapter,
     trademe_adapter,
     nzor_adapter,
     linz_adapter,
+    _port_sources.arcgis_hub_adapter,
+    _port_sources.auckland_museum_adapter,
+    _port_sources.lawa_adapter,
+    _port_sources.charities_register_adapter,
+    _port_sources.mbie_open_data_adapter,
+    _port_sources.mfe_adapter,
+    _port_sources.lris_adapter,
+    _port_sources.lris_basemaps_adapter,
+    _port_sources.niwa_rec_adapter,
+    _port_sources.stats_nz_geographic_adapter,
+    _port_sources.whanganui_geospatial_adapter,
+    _port_sources.christchurch_open_data_adapter,
+    _port_sources.auckland_transport_open_data_adapter,
+    _port_sources.nzta_adapter,
+    _port_sources.nzta_open_data_adapter,
+    _port_sources.canterbury_maps_adapter,
+    _port_sources.wellington_city_open_data_adapter,
+    _port_sources.environment_canterbury_open_data_adapter,
+    _port_sources.electricity_authority_adapter,
+    _port_sources.ev_roam_adapter,
+    _port_sources.nzpam_geodata_adapter,
 ]
+
 
 
 def get_nz_data_source(source_id: str) -> Optional[NzDataAdapter]:

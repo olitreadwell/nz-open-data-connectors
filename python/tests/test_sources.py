@@ -6,6 +6,7 @@ from importlib.resources import files
 
 import pytest
 
+import nzdata.port_sources as port
 import nzdata.sources as sources
 from nzdata import (
     NZ_DATA_SOURCES,
@@ -43,27 +44,334 @@ def read_fixture_text(filename):
     return files("nzdata").joinpath("fixtures", filename).read_text()
 
 
-def test_registry_lists_eight_sources():
-    assert len(NZ_DATA_SOURCES) == 8
+TYPESCRIPT_ADAPTER_IDS = [
+    "geonet",
+    "geonet-felt-rapid",
+    "data-govt-nz",
+    "data-govt-datastore",
+    "ade-search",
+    "infoshare",
+    "digitalnz",
+    "nz-gazette",
+    "trademe",
+    "nzor",
+    "linz",
+    "arcgis",
+    "auckland-museum",
+    "lawa",
+    "charities-register",
+    "mbie-open-data",
+    "mfe",
+    "lris",
+    "lris-basemaps",
+    "niwa-rec",
+    "stats-nz-geographic",
+    "whanganui-geospatial",
+    "christchurch-open-data",
+    "auckland-transport-open-data",
+    "nzta",
+    "nzta-open-data",
+    "canterbury-maps",
+    "wellington-city-open-data",
+    "environment-canterbury-open-data",
+    "electricity-authority",
+    "ev-roam",
+    "nzpam-geodata",
+]
+
+
+def test_registry_matches_typescript_registry():
     ids = [source.id for source in NZ_DATA_SOURCES]
-    assert ids == [
-        "geonet",
-        "data-govt-nz",
-        "data-govt-datastore",
-        "ade-search",
-        "digitalnz",
-        "trademe",
-        "nzor",
-        "linz",
-    ]
+    assert ids == TYPESCRIPT_ADAPTER_IDS
+    assert len(NZ_DATA_SOURCES) == len(TYPESCRIPT_ADAPTER_IDS)
     for source in NZ_DATA_SOURCES:
         assert source.name
         assert source.auth in ("none", "key", "account")
         assert source.description
 
 
+def test_every_port_adapter_has_a_parser_and_loads_its_fixture():
+    for source in NZ_DATA_SOURCES:
+        fixture = source.load_fixture()
+        assert fixture is not None, source.id
+        assert callable(source.parse), source.id
+        assert callable(source.fetch_live), source.id
+
+
+def test_geonet_felt_rapid_fixture_parses():
+    result = port.parse_geonet_felt_rapid(
+        read_fixture_json("geonet-felt-rapid-2026-11-16.json")
+    )
+    assert result.count == 4
+    assert result.by_mmi == {"4": 1, "3": 3}
+    assert len(result.points) == 4
+    assert result.points[0].latitude == pytest.approx(-43.525085)
+    assert result.points[0].longitude == pytest.approx(172.578735)
+
+
+def test_infoshare_fixture_parses():
+    result = port.parse_infoshare_search_results(
+        read_fixture_text("infoshare-search-employment-2026-11-06.html")
+    )
+    assert result.query == "employment"
+    assert result.total_results == 180
+    assert len(result.tables) == 20
+    assert "Filled Jobs" in result.tables[0].title
+    assert result.tables[0].table_path == (
+        "Work income and spending\\Quarterly Employment Survey - QEM"
+    )
+
+
+def test_nz_gazette_fixture_parses_through_digitalnz():
+    notices = port.parse_digital_nz_records(read_fixture_json("nz-gazette-2026-11-16.json"))
+    assert len(notices) == 20
+    assert "SEASONS SHIPPING LIMITED" in notices[0].title
+    assert notices[0].display_date == "13 Nov 2026"
+
+
+def test_arcgis_hub_fixtures_parse():
+    datasets = port.parse_arcgis_hub_datasets(
+        read_fixture_json(
+            "arcgis-hub-data-aucklandcouncil.opendata.arcgis.com-"
+            "datasets-parks-2026-08-25.json"
+        )
+    )
+    park_extents = next(item for item in datasets if item.title == "Park Extents")
+    assert park_extents.source == "Auckland Council"
+    assert park_extents.access_information == "Auckland Council"
+    assert park_extents.license == "CC-BY-4.0"
+    collections = port.parse_arcgis_hub_collections(
+        read_fixture_json(
+            "arcgis-hub-data-aucklandcouncil.opendata.arcgis.com-"
+            "collections-2026-08-25.json"
+        )
+    )
+    assert collections
+    assert collections[0].id and collections[0].title
+
+
+def test_auckland_museum_fixture_parses():
+    result = port.parse_auckland_museum_records(
+        read_fixture_json("auckland-museum-ice-axe-2026-11-16.json")
+    )
+    first = result.records[0]
+    assert result.total == 10000
+    assert len(result.records) == 20
+    assert first.title == "axe, ice"
+    assert first.copyright == "© Auckland Museum CC BY"
+    assert first.primary_representation == "http://api.aucklandmuseum.com/id/media/v/232518"
+    assert first.contributors == ["Simond, Claudius", "Simond Chamonix"]
+
+
+def test_lawa_fixture_parses():
+    sites = port.parse_lawa_river_quality_sites(
+        read_fixture_json("lawa-river-quality-sites-2026-08-25.json")
+    )
+    assert len(sites) > 1000
+    assert sites[0].id == 7787
+    assert sites[0].name == "Awanui at FNDC"
+    assert sites[0].code == "NRC-00016"
+    assert not [site for site in sites if site.code == "NORTHLAND"]
+
+
+def test_charities_register_fixture_parses():
+    result = port.parse_charities_register(
+        read_fixture_json("charities-register-red-cross-2026-11-16.json")
+    )
+    assert result.count == 3
+    assert result.organisations[0].organisation_id == 39075
+    assert result.organisations[0].name == "New Zealand Red Cross Foundation"
+    assert result.organisations[0].city == "Wellington"
+    stratford = next(item for item in result.organisations if item.name == "Stratford Red Cross")
+    assert stratford.status == "Deregistered"
+    assert stratford.registration_date == "2008-06-30T00:00:00Z"
+
+
+def test_mbie_open_data_fixture_parses():
+    result = port.parse_mbie_open_data_datasets(read_fixture_json("mbie-open-data-2026-11-07.json"))
+    assert result.count == 34
+    first = result.datasets[0]
+    assert first.title == "Weekly fuel stock updates"
+    assert first.license_id == "CC-BY-4.0"
+    assert first.organization == "Ministry of Business, Innovation and Employment"
+    assert len(first.resources) == 3
+    assert first.resources[0].format == "CSV"
+
+
+def test_layer_search_fixtures_parse():
+    lris = port.parse_lris_layers(
+        read_fixture_json("lris-layer-search-soil-2026-08-25.json")
+    )
+    mfe = port.parse_mfe_layers(
+        read_fixture_json("mfe-layer-search-water-2026-08-25.json")
+    )
+    assert lris[0].id == 123148
+    assert "LCDB" in lris[0].title
+    assert lris[0].public_access == "download"
+    assert mfe[0].id == 117733
+    assert "LUCAS" in mfe[0].title
+    assert mfe[0].public_access == "download"
+
+
+def test_wms_fixtures_parse():
+    lris = port.parse_lris_basemaps(read_fixture_text("lris-basemaps-wms-2026-11-08.xml"))
+    niwa = port.parse_niwa_rec_capabilities(read_fixture_text("niwa-rec-wms-2026-11-08.xml"))
+    assert lris.version == "1.3.0"
+    assert lris.service_title == "Landcare Research NZ Topographic Baselayer"
+    assert lris.contact_organization == "Landcare Research New Zealand Limited"
+    assert len(lris.layers) == 12
+    assert lris.layers[0].name == "ext_basemap"
+    assert lris.layers[0].geographic_bounds is not None
+    assert lris.layers[0].geographic_bounds.west == pytest.approx(164.843)
+    assert niwa.layers[0].name == "rivers"
+    assert niwa.layers[0].queryable is True
+    assert niwa.layers[0].crs == ["EPSG:3857", "CRS:84"]
+
+
+def test_stats_nz_geographic_fixture_parses():
+    layers = port.parse_stats_nz_geographic_layers(
+        read_fixture_json("stats-nz-geographic-meshblock-2026-11-08.json")
+    )
+    assert len(layers) == 100
+    assert layers[0].id == 122741
+    assert layers[0].title == "General Electorates 2025"
+    assert layers[0].public_access == "download"
+    assert layers[0].featured_at is None
+    assert layers[0].published_at.endswith("Z")
+
+
+def test_whanganui_fixture_parses():
+    result = port.parse_whanganui_geonode_datasets(
+        read_fixture_json("whanganui-geonode-datasets-2026-11-08.json")
+    )
+    assert result.total == 257
+    assert result.page_size == 100
+    assert len(result.datasets) == 100
+    first = result.datasets[0]
+    assert first.key == "686"
+    assert first.name == "address"
+    assert first.license_identifier == "not_specified"
+    assert first.extent.srid == "EPSG:4326"
+    missing_licence = next(
+        item for item in result.datasets if item.name == "catchment_managment_areas"
+    )
+    assert missing_licence.license_identifier == ""
+
+
+def test_dcat_catalogues_parse():
+    auckland = port.parse_auckland_transport_open_data_catalogue(
+        read_fixture_json("auckland-transport-open-data-2026-11-08.json")
+    )
+    canterbury = port.parse_canterbury_maps_catalogue(
+        read_fixture_json("canterbury-maps-2026-11-08.json")
+    )
+    christchurch = port.parse_christchurch_open_data_catalogue(
+        read_fixture_json("christchurch-open-data-2026-11-08.json")
+    )
+    nzta = port.parse_nzta_open_data_catalogue(
+        read_fixture_json("nzta-open-data-2026-10-05.json")
+    )
+    wellington = port.parse_wellington_city_open_data_catalogue(
+        read_fixture_json("wellington-city-open-data-2026-11-08.json")
+    )
+    assert auckland.count == 45
+    assert next(item for item in auckland.datasets if item.title == "ParkingService").publisher == (
+        "Auckland Transport"
+    )
+    assert canterbury.count == 480
+    assert canterbury.datasets[0].publisher == "Canterbury Regional Council"
+    assert canterbury.datasets[0].contact_email == "info@canterburymaps.govt.nz"
+    assert canterbury.datasets[0].distributions[1].format == "ArcGIS GeoServices REST API"
+    assert christchurch.count == 478
+    assert nzta.count == 36
+    assert nzta.datasets[0].title == "EV Roam charging stations"
+    assert nzta.datasets[0].keywords == ["EV"]
+    assert wellington.count == 481
+    assert wellington.datasets[0].title == "Heritage Trees"
+    assert wellington.datasets[0].themes == ["geospatial"]
+
+
+def test_nzta_hotspots_fixture_parses():
+    hotspots = port.parse_nzta_holiday_hotspots(
+        read_fixture_json("nzta-holiday-hotspots-2026-08-25.json")
+    )
+    assert len(hotspots) > 50
+    assert "Waitangi" in hotspots[0].holiday_name
+    assert hotspots[0].region_title == "Auckland"
+    assert hotspots[0].latitude < 0
+    assert hotspots[0].longitude > 0
+
+
+def test_ecan_fixtures_parse():
+    page = port.parse_ecan_catalogue_page(
+        read_fixture_text("environment-canterbury-open-data-catalogue-2026-11-18.html")
+    )
+    assert (page.page, page.page_size, page.total, page.last_page) == (1, 10, 60, 6)
+    assert len(page.datasets) == 10
+    assert page.datasets[0].method_id == 171
+    assert page.datasets[0].formats == ["CSV", "XML", "JSON", "JSONP"]
+    assert page.datasets[0].keywords == ["Air", "Air Quality", "Data Pipeline"]
+    assert page.license_url == "https://creativecommons.org/licenses/by/4.0/"
+    assert page.copyright_notice == "Environment Canterbury © 2026"
+    rows = port.parse_ecan_dataset_rows(
+        read_fixture_json("environment-canterbury-open-data-air-quality-sites-2026-11-18.json")
+    )
+    assert len(rows) == 18
+    assert rows[0]["SiteName"] == "Ashburton"
+
+
+def test_electricity_authority_fixture_parses():
+    result = port.parse_electricity_authority_datasets(
+        read_fixture_text("electricity-authority-datasets-2026-11-08.xml")
+    )
+    assert result.container == "https://emidatasets.blob.core.windows.net/publicdata"
+    assert len(result.objects) == 3941
+    assert result.next_marker.startswith("2!256!")
+    assert result.objects[0].name == "Datasets"
+    assert result.objects[0].content_length == 0
+    csv = next(item for item in result.objects if item.name.endswith(".csv"))
+    assert csv.content_length == 72963
+
+
+def test_ev_roam_fixture_parses():
+    result = port.parse_ev_roam_charging_stations(
+        read_fixture_json("ev-roam-charging-stations-2026-11-16.json")
+    )
+    assert result.count == 639
+    first = result.stations[0]
+    assert first.object_id == 745524
+    assert first.name == "Ormiston Town Centre"
+    assert first.is_24_hours is True
+    assert first.car_park_count == 14
+    assert first.date_first_operational == "2021-03-25T00:00:00.000Z"
+    assert first.latitude == pytest.approx(-36.964886, abs=0.00001)
+
+
+def test_nzpam_geodata_fixture_parses():
+    result = port.parse_nzpam_geodata_services(
+        read_fixture_json("nzpam-geodata-services-2026-11-08.json")
+    )
+    assert result.current_version == "11.5"
+    assert len(result.services) == 13
+    assert result.services[0].name == "Public/CMA_Minerals_Excluded_Land"
+    assert result.services[0].type == "MapServer"
+
+
+def test_port_parsers_reject_wrong_shapes():
+    with pytest.raises(NzSourceParseError):
+        port.parse_geonet_felt_rapid({"features": []})
+    with pytest.raises(NzSourceParseError):
+        port.parse_ecan_catalogue_page("<html>not found</html>")
+    with pytest.raises(NzSourceParseError):
+        port.parse_charities_register({"results": []})
+    with pytest.raises(NzSourceParseError):
+        port.parse_arcgis_hub_datasets({"type": "FeatureCollection"})
+
+
 def test_get_nz_data_source_finds_and_misses():
     assert get_nz_data_source("linz") is not None
+    assert get_nz_data_source("lawa") is not None
+    assert get_nz_data_source("nzpam-geodata") is not None
     assert get_nz_data_source("not-a-source") is None
 
 
