@@ -67,6 +67,9 @@ credentials exist.
 | Te Papa Collections API | Registration | `https://data.tepapa.govt.nz/docs/register.html` |
 | ACC Developer Resource Centre | API key or subscription | `https://developer.acc.co.nz/` |
 | MBIE business APIs (NZBN, Companies, Insolvency, PPSR, IPONZ, Market Rent) | API key through the MBIE portal | `https://portal.api.business.govt.nz/` |
+| NIWA API | API key or account | `https://developer.niwa.co.nz/` |
+| Reserve Bank of New Zealand API | API key | `https://api.rbnz.govt.nz/` |
+| New Zealand Legislation API | API key from the Parliamentary Counsel Office | `https://www.legislation.govt.nz/learn-more/legislation-data/developer-api/` |
 | Auckland Transport API | Subscription key | `https://api.at.govt.nz/` |
 | Inland Revenue developer guides | Account or key | `https://www.ird.govt.nz/digital-service-providers/guides-and-docs` |
 | RealMe Developer | Integration account | `https://developers.realme.govt.nz/how-realme-works` |
@@ -181,8 +184,19 @@ credentials exist.
       returns service names and types with no service URL, so a caller checks
       those terms on the publisher's site. See
       `docs/CONNECTOR_DISCOVERY.md`.
-- [ ] Keyed adapters: NZBN / Companies Office, NIWA, RBNZ, NZ Legislation,
-      Koordinates, Auckland Transport
+- [x] Decided not to add keyed adapters for NZBN / Companies Office, NIWA API,
+      RBNZ and NZ Legislation. Each needs a key, subscription or account, and
+      this repo stays keyless-first. The public NZBN and Companies Office
+      search pages are HTML, not a data API. See
+      `docs/CONNECTOR_DISCOVERY.md`.
+- [x] Checked the two entries in that list that are not keyed. Koordinates
+      public layer search answers keyless and already feeds `mfe`, `lris` and
+      `stats-nz-geographic`. Auckland Transport's public open GIS data is
+      already covered by `auckland-transport-open-data`; only its separate
+      subscription API is keyed.
+- [ ] Add a keyless Koordinates catalogue adapter. The public layer search
+      answers keyless, but no adapter searches the whole platform. See
+      `docs/CONNECTOR_DISCOVERY.md`.
 
 ## Not wired up
 
@@ -196,17 +210,20 @@ endpoints and the exact responses.
 | figure.nz | no usable public API found |
 | data1850.nz | no API |
 | incidents.fireandemergency.nz | dead |
-| api.rbnz.govt.nz | 403, needs a key |
+| RBNZ `api.rbnz.govt.nz` and `/statistics` | 403 "Website unavailable"; needs a key |
+| NZBN / Companies Office APIs | public search is HTML; the JSON APIs sit behind the MBIE portal account and subscription |
 | data.doc.govt.nz | dead |
 | Horizons `data-horizonsrc.opendata.arcgis.com` | recovered on 2026-12-05: DCAT 1.1 feed returns 71 datasets keyless; separate adapter candidate |
 | Environment Southland `data.es.govt.nz` | recovered on 2026-12-05: groundwater Data API returns JSON keyless; separate adapter candidate |
 | Regional council hubs (Waikato, HBRC, Marlborough, West Coast) | still blocked: timeouts, 404s, or a self-signed certificate |
 | Former council hub hosts (Auckland Council, BOPRC, NRC, GDC, TRC, Tasman) | DNS still does not resolve |
 | MetService | no keyless JSON endpoint found; `/publicData/` still 404 |
-| NIWA `api.niwa.co.nz` | needs a key |
+| NIWA `api.niwa.co.nz` | redirects to the NIWA developer portal, which asks for sign-in; needs a key |
 | NIWA DataHub | CKAN paths return 404; the canonical shop host does not resolve |
 | GNS `api.gns.cri.nz` | DNS still does not resolve |
-| New Zealand Legislation API | needs an API key from the Parliamentary Counsel Office |
+| New Zealand Legislation API | the PCO developer page says "You need an API key"; `https://www.legislation.govt.nz/api` returns 404 |
+| Koordinates public catalogue | public layer search answers keyless; separate keyless adapter candidate |
+| Auckland Transport API | subscription key; the public open GIS hub is already covered by `auckland-transport-open-data` |
 | Government consultation listing API | `https://www.govt.nz/api/v2/consultation/list` returns HTTP 500 for public requests; catalogue page still lists it |
 | Government A-Z directory API | `https://www.govt.nz/api/v2/organisation/list` returns HTTP 500 for public requests; catalogue page still lists it |
 | NZTA driver licence holders | ArcGIS FeatureServer now answers `Token Required`; keep the dataset/CSV route instead |
