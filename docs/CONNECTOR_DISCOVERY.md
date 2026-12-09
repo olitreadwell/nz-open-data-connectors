@@ -933,3 +933,51 @@ network.
 | MSD API Developer Portal | API key or subscription required |
 | ACC Developer Resource Centre | keyed provider APIs, not a general open dataset |
 | Tertiary Education Commission developer portal | DNS does not resolve |
+
+## 2026-12-10 decision: keyed source backlog
+
+This closes the `COUNTRY.md` checklist item that named NZBN / Companies
+Office, NIWA, RBNZ, NZ Legislation, Koordinates and Auckland Transport. The
+repo stays keyless-first, so no keyed adapter was added. Two entries needed a
+separate check because they are not fully keyed.
+
+The probes below ran from an Auckland connection on 2026-12-10 with the same
+browser User-Agent as the other discovery passes.
+
+| Entry | Live result | Decision |
+| --- | --- | --- |
+| NZBN / Companies Office | `https://portal.api.business.govt.nz/explore-apis` returned HTTP 200 and says "Explore the API documentation and subscribe to gain access." The portal lists Companies and NZBN. `https://www.nzbn.govt.nz/` and `https://www.companiesoffice.govt.nz/` returned HTML search pages, not a JSON API. | Keyed through the MBIE portal. Not added |
+| NIWA API | `https://api.niwa.co.nz/` redirected to `https://developer.niwa.co.nz/`. The portal menu carries "Sign In" and "APIs". The 2026-08-25 probe recorded an API key requirement. | Keyed. Not added. The keyless `niwa-rec` WMS adapter already covers the public REC service |
+| RBNZ | `https://api.rbnz.govt.nz/` and `https://www.rbnz.govt.nz/statistics` both returned HTTP 403 with the page title "Website unavailable". | Keyed. Not added |
+| NZ Legislation | `https://www.legislation.govt.nz/learn-more/legislation-data/developer-api/` returned HTTP 200 and says "You need an API key to use our API. To request an API key, please email contact@pco.govt.nz." `https://www.legislation.govt.nz/api` returned HTTP 404. | Keyed. Not added |
+| Koordinates | `https://koordinates.com/services/api/v1/layers?search=water` returned HTTP 200 JSON with 100 layers. The first layer had `id` 120770, type `layer`, and `public_access` `download`. | Public layer search is keyless. Narrowed to a separate keyless catalogue adapter candidate |
+| Auckland Transport | `https://dev-portal.at.govt.nz/` says registration is free and "Once you sign up you can use the subscription key", through `Ocp-Apim-Subscription-Key` or `subscription-key`. `https://api.at.govt.nz/` returned HTTP 404 JSON `{"statusCode":404,"message":"Resource not found"}` without a key. | Keyed API. Not added. The keyless `auckland-transport-open-data` open GIS adapter already covers the public hub |
+
+### Exact probe commands
+
+```sh
+UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
+curl -sS -L -A "$UA" "https://portal.api.business.govt.nz/explore-apis"
+curl -sS -L -A "$UA" "https://www.nzbn.govt.nz/"
+curl -sS -L -A "$UA" "https://www.companiesoffice.govt.nz/"
+
+curl -sS -L -A "$UA" "https://api.niwa.co.nz/"
+SITE=$(curl -sS -L -A "$UA" "https://developer.niwa.co.nz/siteid")
+curl -sS -L -A "$UA" "https://developer.niwa.co.nz/portals/api/sites/$SITE/liveportal/menus"
+curl -sS -L -A "$UA" "https://api.rbnz.govt.nz/"
+curl -sS -L -A "$UA" "https://www.rbnz.govt.nz/statistics"
+
+curl -sS -L -A "$UA" "https://www.legislation.govt.nz/learn-more/legislation-data/developer-api/"
+curl -sS -L -A "$UA" "https://www.legislation.govt.nz/api"
+
+curl -sS -L -A "$UA" "https://koordinates.com/services/api/v1/layers?search=water"
+
+curl -sS -L -A "$UA" "https://dev-portal.at.govt.nz/"
+curl -sS -L -A "$UA" "https://api.at.govt.nz/"
+```
+
+`COUNTRY.md` now marks the keyed entries as decided and keeps one narrow
+unchecked item for a keyless Koordinates catalogue adapter. The existing
+`mfe`, `lris` and `stats-nz-geographic` adapters already use the Koordinates
+layer search shape, so that candidate is keyless work, not a keyed adapter.

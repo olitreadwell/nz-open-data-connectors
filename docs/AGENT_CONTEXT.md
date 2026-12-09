@@ -124,9 +124,14 @@ pytest, ruff and mypy.
    `mbie-open-data`, `mfe`, `niwa-rec`, `nz-gazette`, `nzpam-geodata`, `nzta`,
    `nzta-open-data`, `stats-nz-geographic`, `wellington-city-open-data`,
    `whanganui-geospatial`).
-4. Keyed connector backlog, each needing an API key before a live check:
-   NZBN / Companies Office, NIWA, RBNZ, NZ Legislation, Koordinates, Auckland
-   Transport. See `docs/CONNECTOR_DISCOVERY.md`.
+4. Keyed connector backlog is closed. NZBN / Companies Office, NIWA API, RBNZ
+   and NZ Legislation each need a key, subscription or account, so they stay
+   out of this keyless repo. Koordinates public layer search is keyless and
+   already used by `mfe`, `lris` and `stats-nz-geographic`; a general
+   Koordinates catalogue adapter is a separate keyless candidate. Auckland
+   Transport's public open GIS data is covered by
+   `auckland-transport-open-data`; its subscription API stays keyed. See
+   `docs/CONNECTOR_DISCOVERY.md`.
 5. `docs/a11y.md`, `docs/api.md`, `docs/audits.md`, `docs/ci-optimization.md`
    and `docs/template-sync.md` are copied from `olitreadwell/template` and
    still describe the Next.js template (`pnpm`, `/api/hello`). Editing them
