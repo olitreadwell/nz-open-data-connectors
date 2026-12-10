@@ -174,6 +174,15 @@ export {
 } from './infoshare.js';
 /** Stats NZ Infoshare types. */
 export type { InfoshareSearchResult, InfoshareTable } from './infoshare.js';
+/** Koordinates public catalogue layer search (keyless). */
+export {
+  searchKoordinatesLayers,
+  parseKoordinatesLayers,
+  koordinatesAdapter,
+  KOORDINATES_SOURCE_ID,
+} from './koordinates.js';
+/** Koordinates public catalogue types. */
+export type { KoordinatesLayer } from './koordinates.js';
 /** LINZ layer search. */
 export { searchLinzLayers, parseLinzLayers, linzAdapter } from './linz.js';
 /** LINZ types. */

@@ -64,14 +64,8 @@ Ruby changes run their own gates.
   `dataset` in one place and `flow` in another)
 - Register a new adapter in `packages/nz-sources/src/registry.ts` and export
   it from `packages/nz-sources/src/index.ts` in the same change
-- A new adapter lands in TypeScript first. The ports cover 8 of the 32
-  adapters; the nineteen TypeScript-only ones are `arcgis`,
-  `auckland-transport-open-data`, `canterbury-maps`, `christchurch-open-data`,
-  `electricity-authority`, `environment-canterbury-open-data`, `infoshare`,
-  `lawa`, `lris`, `lris-basemaps`,
-  `mbie-open-data`, `mfe`, `niwa-rec`, `nzpam-geodata`, `nzta`,
-  `nzta-open-data`, `stats-nz-geographic`, `wellington-city-open-data` and
-  `whanganui-geospatial`
+- A new adapter lands in TypeScript first. The ports carry 32 of the 33
+  adapters; `koordinates` is TypeScript-only.
 - Fetches go through `httpGet` in `packages/nz-sources/src/http.ts`, which
   sets the User-Agent, applies the 30 second timeout, and marks 429, 5xx and
   network failures as `retryable`

@@ -14,6 +14,7 @@ import { evRoamAdapter } from './evRoam.js';
 import { geonetAdapter } from './geonet.js';
 import { geonetFeltRapidAdapter } from './geonetFeltRapid.js';
 import { infoshareAdapter } from './infoshare.js';
+import { koordinatesAdapter } from './koordinates.js';
 import { lawaAdapter } from './lawa.js';
 import { linzAdapter } from './linz.js';
 import { lrisAdapter } from './lris.js';
@@ -66,6 +67,7 @@ export const NZ_DATA_SOURCES: NzDataAdapter<unknown>[] = [
   electricityAuthorityAdapter,
   evRoamAdapter,
   nzpamGeodataAdapter,
+  koordinatesAdapter,
 ];
 
 /** Looks up a source adapter by id. */

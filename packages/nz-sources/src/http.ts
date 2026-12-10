@@ -135,7 +135,7 @@ function buildRequestHeaders(extra: Record<string, string> | undefined): Record<
  * Issues a GET through the shared HTTP layer.
  *
  * Every adapter goes through here so that three things happen the same way
- * for all 31 sources: a `user-agent` identifies the client, a timeout aborts
+ * for every source: a `user-agent` identifies the client, a timeout aborts
  * a request that hangs, and a failure carries whether retrying is worthwhile.
  * Retries are opt-in: they default to zero, and a retry waits
  * `retryDelayMs`, doubled on each later attempt.

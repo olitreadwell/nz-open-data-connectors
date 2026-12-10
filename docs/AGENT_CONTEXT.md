@@ -117,18 +117,13 @@ pytest, ruff and mypy.
    and `nzpam-geodata` adapters return no terms path, so a caller checks those
    publisher terms directly.
    The licence position per source is in `docs/CONNECTOR_DISCOVERY.md`.
-3. Port the missing adapters to Python and Ruby (`arcgis`, `auckland-museum`,
-   `auckland-transport-open-data`, `canterbury-maps`, `charities-register`,
-   `christchurch-open-data`, `electricity-authority`, `ev-roam`,
-   `geonet-felt-rapid`, `infoshare`, `lawa`, `lris`, `lris-basemaps`,
-   `mbie-open-data`, `mfe`, `niwa-rec`, `nz-gazette`, `nzpam-geodata`, `nzta`,
-   `nzta-open-data`, `stats-nz-geographic`, `wellington-city-open-data`,
-   `whanganui-geospatial`).
+3. Port `koordinates` to Python and Ruby. The other adapters are already in
+   both ports; see the port registries for the current sets.
 4. Keyed connector backlog is closed. NZBN / Companies Office, NIWA API, RBNZ
    and NZ Legislation each need a key, subscription or account, so they stay
    out of this keyless repo. Koordinates public layer search is keyless and
-   already used by `mfe`, `lris` and `stats-nz-geographic`; a general
-   Koordinates catalogue adapter is a separate keyless candidate. Auckland
+   already used by `mfe`, `lris` and `stats-nz-geographic`; the `koordinates`
+   adapter now searches the whole platform. Auckland
    Transport's public open GIS data is covered by
    `auckland-transport-open-data`; its subscription API stays keyed. See
    `docs/CONNECTOR_DISCOVERY.md`.
