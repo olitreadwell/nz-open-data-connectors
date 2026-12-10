@@ -34,6 +34,10 @@ curl -sS -L -A "$UA" "https://data.mfe.govt.nz/services/api/v1/layers?search=wat
 curl -sS -L -A "$UA" "https://lris.scinfo.org.nz/services/api/v1/layers?search=soil" \
   -o lris-layer-search-soil-2026-08-25.json
 
+# Koordinates public catalogue layer search (filters on q)
+curl -sS -L -A "$UA" "https://koordinates.com/services/api/v1/layers?q=meshblock" \
+  -o koordinates-layer-search-meshblock-2026-12-11.json
+
 # Waka Kotahi holiday hotspots (needs Accept: application/json)
 curl -sS -L -A "$UA" -H "Accept: application/json" \
   "https://www.journeys.nzta.govt.nz/api/hotspots" \
@@ -47,6 +51,7 @@ curl -sS -L -A "$UA" -H "Accept: application/json" \
 | LAWA `lawa.org.nz` | LIVE | 2026-08-25 | Umbraco JSON API under `/umbraco/api/`. `RiverQualitySites`, `swimsites`, `GetAllLakeSites` all return JSON keyless. `FlowSites`, `MonitoringSites`, `flowstats` return `[]`; `airservice/getLatestSample` 404s. |
 | MfE Data Service `data.mfe.govt.nz` | LIVE | 2026-08-25 | Koordinates platform. `/services/api/v1/layers?search=...` works keyless. `/arcgis/rest/services?f=pjson` returns "Output format not supported" (no ArcGIS REST). |
 | LRIS `lris.scinfo.org.nz` (Landcare Research) | LIVE | 2026-08-25 | Koordinates platform. `/services/api/v1/layers?search=...` works keyless. |
+| Koordinates public catalogue `koordinates.com` | LIVE | 2026-12-11 | Public layer search answers keyless. Filter with `q`; `search` returns the unfiltered first page. `?q=meshblock` returned 8 layers, all New Zealand. `?q=water` returned 42 layers across New Zealand, Australia and the United States. `country=NZ` reordered the same set; it did not filter it. |
 | Waka Kotahi `journeys.nzta.govt.nz` | LIVE | 2026-08-25 | `/api/hotspots` returns JSON only with `Accept: application/json` header; otherwise 400 "API only accepts JSON requests". Holiday journey hotspots as GeoJSON. |
 | Horizons `data.horizons.govt.nz` | RECOVERED | 2026-12-05 | The old host redirects to `https://data-horizonsrc.opendata.arcgis.com/`. Its DCAT 1.1 feed at `/api/feed/dcat-us/1.1.json` returned HTTP 200 JSON, 334,796 bytes and 71 datasets. Separate adapter candidate; no adapter added here. |
 | ECan `data.ecan.govt.nz` | LIVE | 2026-11-18 | Portal HTML catalogue at `/Catalogue/Search`, 60 datasets over 6 pages. `/data/<id>/JSON` returns keyless rows. The ArcGIS REST path at the portal host still answers 403; the GIS server is separate. |
@@ -600,6 +605,7 @@ and DigitalNZ's `rights_url` becomes `rightsUrl`.
 | `lris-basemaps` | Landcare Research, on the LRIS basemaps WMS | Decided on 2026-11-29 not to add a static licence. The WMS `Service` block declares `Fees: none`, an empty `AccessConstraints` value and Landcare Research New Zealand Limited as the contact organisation. It also lists a `copyright` layer, but its metadata carries no licence or reuse statement. The adapter returns `fees`, `accessConstraints`, `contactOrganization` and the layer list. Check the LRIS terms |
 | `niwa-rec` | NIWA, on the REC WMS | Decided on 2026-11-29 not to add a static licence. The WMS `Service` block declares `Fees: none`, `AccessConstraints: none` and NIWA IT Systems Development as the contact organisation, with no licence field. The adapter returns `fees`, `accessConstraints`, `contactOrganization` and the `rivers` layer. Check the NIWA terms |
 | `stats-nz-geographic` | Stats NZ Geographic Data Service, on the Koordinates platform | Decided on 2026-11-30 not to add a static licence. Stats NZ content is CC BY 4.0 unless the layer page says otherwise. The layer search carries `id`, `url`, title, dates, services and access fields, with no licence field. The adapter returns `id` and `url`. `url` is the API layer detail endpoint (`https://datafinder.stats.govt.nz/services/api/v1/layers/<id>/`), not the human page; fetch it and read `url_html` or `url_canonical` for the layer page, then check the terms |
+| `koordinates` | Koordinates public catalogue | Per layer. The search carries no licence field. The layer detail carries `license`; the first fixture layer (id 8578) used CC BY 3.0 NZ. The adapter returns `id` and `url`, so open the detail or its `url_html` page |
 | `whanganui-geospatial` | Whanganui District Council, on GeoNode | Per dataset. The GeoNode API returns `license.identifier`, and the adapter passes it through as `licenseIdentifier`. Most captured values are `not_specified` or empty |
 | `christchurch-open-data` | Christchurch City Council open data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through. Most datasets point at CC BY 4.0; some carry custom council, Landcare, or Sentinel terms, and some are blank |
 | `auckland-transport-open-data` | Auckland Transport open GIS data hub | Per dataset. The DCAT feed carries a `license` value and the adapter passes it through. 42 of the 45 captured datasets point at CC BY 4.0; three are blank |
@@ -981,3 +987,30 @@ curl -sS -L -A "$UA" "https://api.at.govt.nz/"
 unchecked item for a keyless Koordinates catalogue adapter. The existing
 `mfe`, `lris` and `stats-nz-geographic` adapters already use the Koordinates
 layer search shape, so that candidate is keyless work, not a keyed adapter.
+
+The item was closed on 2026-12-11 with the `koordinates` adapter.
+
+## 2026-12-11 Koordinates public catalogue adapter
+
+The public Koordinates layer search answers keyless at
+`https://koordinates.com/services/api/v1/layers`. The `koordinates` adapter
+searches the whole platform, not one publisher site. It keeps the layer id,
+title, URL, type, first and latest publication dates, featured date, service
+URL, public access level, capabilities and permissions. The default live probe
+searches for "meshblock".
+
+The endpoint filters on `q`. A `search` parameter returns the unfiltered first
+page: `?search=zzzzzz` and `?search=water` both returned the same 100 layers,
+while `?q=zzzzzz` returned 0. The committed fixture is the `?q=meshblock`
+response, captured on 2026-12-11. It carries 8 layers, all New Zealand.
+
+The platform is global. `?q=water` returned 42 layers from New Zealand,
+Australia and the United States. Adding `country=NZ` or `country=AU` returned
+the same 42 layer ids in a different order, so it is a ranking hint, not a
+filter. The adapter does not claim to return only New Zealand data.
+
+The search carries no licence field. The layer detail endpoint does. For the
+first fixture layer (id 8578), the detail carried `license` with `Creative
+Commons Attribution 3.0 New Zealand`, plus `url_html` and `url_canonical` for
+the human page. The adapter returns `id` and `url`, so a caller opens the
+detail or its `url_html` page and checks that layer's terms.

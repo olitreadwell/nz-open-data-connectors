@@ -132,6 +132,7 @@ nothing extra.
 | `lris-basemaps` | LRIS topographic basemaps (OGC WMS) | Yes | - | `npx tsx packages/cli/src/cli.ts probe lris-basemaps` |
 | `niwa-rec` | NIWA River Environment Classification (OGC WMS) | Yes | - | `npx tsx packages/cli/src/cli.ts probe niwa-rec` |
 | `stats-nz-geographic` | Stats NZ Geographic Data Service | Yes | - | `npx tsx packages/cli/src/cli.ts probe stats-nz-geographic` |
+| `koordinates` | Koordinates public catalogue (whole-platform layer search) | Yes | - | `npx tsx packages/cli/src/cli.ts probe koordinates` |
 | `whanganui-geospatial` | Whanganui District Council GeoNode | Yes | - | `npx tsx packages/cli/src/cli.ts probe whanganui-geospatial` |
 | `christchurch-open-data` | Christchurch City open data hub (DCAT 1.1) | Yes | - | `npx tsx packages/cli/src/cli.ts probe christchurch-open-data` |
 | `auckland-transport-open-data` | Auckland Transport open GIS data (DCAT 1.1) | Yes | - | `npx tsx packages/cli/src/cli.ts probe auckland-transport-open-data` |
@@ -192,6 +193,12 @@ A second batch on 2026-11-08 added four more keyless adapters:
 Each keeps a committed fixture captured from the live response.
 
 The exact curl commands, response shapes and licence notes are in
+`docs/CONNECTOR_DISCOVERY.md`.
+
+### Added 2026-12-11
+
+`koordinates` searches the public Koordinates layer catalogue across the whole
+platform. The search carries no licence; each layer detail does. See
 `docs/CONNECTOR_DISCOVERY.md`.
 
 ### Adapter examples
@@ -367,11 +374,12 @@ Unit tests use committed fixture snapshots pulled from the live APIs, so they ru
 PyPI or RubyGems yet, so install from the repo. The publish workflows exist and
 fire on `python-v*` and `ruby-v*` tags when a maintainer cuts a release.
 
-Both ports mirror the TypeScript adapter registry. They carry all 32 adapters,
-the same Stats NZ client, the same fixture-based tests, and opt-in live smoke
-tests. Each port has its own quality gates (`ruff` + `mypy` + coverage for
-Python, `rubocop` + coverage for Ruby) enforced in CI. See each directory's
-README for quickstarts and publishing steps.
+Both ports mirror most of the TypeScript adapter registry. They carry 32 of the
+33 adapters; `koordinates` is TypeScript-only for now. They carry the same
+Stats NZ client, the same fixture-based tests, and opt-in live smoke tests.
+Each port has its own quality gates (`ruff` + `mypy` + coverage for Python,
+`rubocop` + coverage for Ruby) enforced in CI. See each directory's README for
+quickstarts and publishing steps.
 
 ## Run the API in Docker
 

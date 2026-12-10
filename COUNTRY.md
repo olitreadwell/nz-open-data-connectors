@@ -9,11 +9,11 @@ key from the environment to unlock more. Keys stay server-side.
 
 ## Adapters
 
-All thirty-two were probed keyless from an Auckland connection. Fourteen were
+All thirty-three were probed keyless from an Auckland connection. Fourteen were
 checked on 2026-10-08, Infoshare on 2026-11-06, MBIE open data on 2026-11-07,
-ten more on 2026-11-08, five more on 2026-11-16, and Environment Canterbury on
-2026-11-18; all answered. Fixture
-dates are the capture dates.
+ten more on 2026-11-08, five more on 2026-11-16, Environment Canterbury on
+2026-11-18, and Koordinates on 2026-12-11; all answered. Fixture dates are the
+capture dates.
 
 | Source | Adapter id | Status |
 | --- | --- | --- |
@@ -38,6 +38,7 @@ dates are the capture dates.
 | LRIS topographic basemaps | `lris-basemaps` | Live, keyless; OGC WMS capabilities |
 | NIWA River Environment Classification | `niwa-rec` | Live, keyless; OGC WMS capabilities |
 | Stats NZ Geographic Data Service | `stats-nz-geographic` | Live, keyless; layer search on datafinder |
+| Koordinates public catalogue | `koordinates` | Live, keyless; whole-platform layer search |
 | Whanganui District Council GeoNode | `whanganui-geospatial` | Live, keyless; first page of datasets |
 | Christchurch City open data | `christchurch-open-data` | Live, keyless; DCAT 1.1 catalogue |
 | Auckland Transport open GIS data | `auckland-transport-open-data` | Live, keyless; DCAT 1.1 catalogue |
@@ -83,16 +84,10 @@ credentials exist.
 - [x] HTTP API with an OpenAPI spec, Swagger UI, and a contract test
 - [x] CLI that prints JSON or CSV
 - [x] Dockerfile with a non-root user and a health check
-- [x] Python and Ruby ports for part of the adapter set
+- [x] Python and Ruby ports for 32 of the 33 adapters
 - [ ] Publish the ports to PyPI and RubyGems
-- [ ] Port the remaining adapters (`arcgis`, `auckland-museum`,
-      `auckland-transport-open-data`, `canterbury-maps`, `charities-register`,
-      `christchurch-open-data`, `electricity-authority`,
-      `environment-canterbury-open-data`, `ev-roam`,
-      `geonet-felt-rapid`, `infoshare`, `lawa`, `lris`, `lris-basemaps`,
-      `mbie-open-data`, `mfe`, `niwa-rec`, `nz-gazette`, `nzpam-geodata`,
-      `nzta`, `nzta-open-data`, `stats-nz-geographic`,
-      `wellington-city-open-data`, `whanganui-geospatial`)
+- [ ] Port `koordinates` to Python and Ruby. The earlier port gap is closed;
+      both ports carry the other adapters.
 - [x] Return source-supplied licence and attribution metadata per record:
       `arcgis`, `auckland-museum`, `auckland-transport-open-data`,
       `canterbury-maps`, `christchurch-open-data`, `data-govt-nz`, `digitalnz`,
@@ -194,9 +189,11 @@ credentials exist.
       `stats-nz-geographic`. Auckland Transport's public open GIS data is
       already covered by `auckland-transport-open-data`; only its separate
       subscription API is keyed.
-- [ ] Add a keyless Koordinates catalogue adapter. The public layer search
-      answers keyless, but no adapter searches the whole platform. See
-      `docs/CONNECTOR_DISCOVERY.md`.
+- [x] Added a keyless Koordinates catalogue adapter (`koordinates`). It
+      searches the public layer catalogue across the platform and keeps the
+      layer id, title, URL, type, publication dates, service URL, access level,
+      capabilities and permissions. The search carries no licence; each layer
+      detail does. See `docs/CONNECTOR_DISCOVERY.md`.
 
 ## Not wired up
 
@@ -222,7 +219,7 @@ endpoints and the exact responses.
 | NIWA DataHub | CKAN paths return 404; the canonical shop host does not resolve |
 | GNS `api.gns.cri.nz` | DNS still does not resolve |
 | New Zealand Legislation API | the PCO developer page says "You need an API key"; `https://www.legislation.govt.nz/api` returns 404 |
-| Koordinates public catalogue | public layer search answers keyless; separate keyless adapter candidate |
+| Koordinates public catalogue | public layer search answers keyless; covered by the `koordinates` adapter, which searches the whole platform |
 | Auckland Transport API | subscription key; the public open GIS hub is already covered by `auckland-transport-open-data` |
 | Government consultation listing API | `https://www.govt.nz/api/v2/consultation/list` returns HTTP 500 for public requests; catalogue page still lists it |
 | Government A-Z directory API | `https://www.govt.nz/api/v2/organisation/list` returns HTTP 500 for public requests; catalogue page still lists it |

@@ -57,6 +57,7 @@ for (const probe of probes) {
 | `lris-basemaps` | LRIS topographic basemaps | none | Named basemap layers from the LRIS OGC WMS. |
 | `niwa-rec` | NIWA River Environment Classification | none | REC river network layers from the NIWA OGC WMS. |
 | `stats-nz-geographic` | Stats NZ Geographic Data Service | none | Layer search on datafinder. |
+| `koordinates` | Koordinates public catalogue | none | Layer search across the whole platform. |
 | `whanganui-geospatial` | Whanganui District Council GeoNode | none | Municipal geospatial datasets with licence metadata. |
 | `christchurch-open-data` | Christchurch City open data hub | none | The hub's DCAT 1.1 catalogue. |
 | `auckland-transport-open-data` | Auckland Transport open GIS data | none | The hub's DCAT 1.1 catalogue. |
@@ -74,6 +75,7 @@ for (const probe of probes) {
 - The data.govt.nz catalogue and datastore block non-NZ IP addresses at the CDN. The MBIE adapter uses the same catalogue host, so the live smoke tests skip all three.
 - The NZOR hosts have failed the TLS handshake since 2026-09-21. The adapter stays for its committed fixture.
 - Infoshare returns the first 20 table matches per search. The adapter does not follow its ASP.NET pagination, so use the total count to decide whether to narrow the query.
+- The Koordinates platform search filters on `q`. The `search` parameter returns the unfiltered first page. The adapter's default probe searches for "meshblock". The platform is global, so a query can return layers from outside New Zealand.
 - The WMS adapters return service fees, access constraints, contact organisation and named layers. They do not request map tiles.
 - Whanganui GeoNode returns the first page of datasets and reports the catalogue total. The adapter does not follow its pagination.
 - Whanganui GeoNode falls back to HTTP/1.1 when Node's built-in fetch closes the HTTP/2 stream. The shared `httpGet` timeout and error mapping still apply.
@@ -113,6 +115,7 @@ Each adapter reads one publisher. The table lists the source URL.
 | `lris-basemaps` | `https://maps.scinfo.org.nz/basemaps/wms?service=WMS&request=GetCapabilities` |
 | `niwa-rec` | `https://geoserver.niwa.co.nz/rec/wms?service=WMS&request=GetCapabilities` |
 | `stats-nz-geographic` | `https://datafinder.stats.govt.nz/services/api/v1/layers` |
+| `koordinates` | `https://koordinates.com/services/api/v1/layers` |
 | `whanganui-geospatial` | `https://geonode.whanganui.govt.nz/api/v2/datasets/?page_size=100` |
 | `christchurch-open-data` | `https://opendata-christchurchcity.hub.arcgis.com/api/feed/dcat-us/1.1.json` |
 | `auckland-transport-open-data` | `https://data-atgis.opendata.arcgis.com/api/feed/dcat-us/1.1.json` |
@@ -152,6 +155,9 @@ The Infoshare adapter does not expose a stable table URL or table ID, so use the
 title and folder path to find the table before reuse. For
 `stats-nz-geographic`, `url` is the API layer detail endpoint, not the human
 page; fetch it and read `url_html` or `url_canonical` for the layer page.
+
+The `koordinates` layer search carries no licence. Each layer detail does, and
+the adapter returns `id` and `url`, so open the detail or its `url_html` page.
 
 The `data-govt-datastore` response carries rows and no licence field. Its
 licence sits on the parent dataset, which takes two extra catalogue calls to

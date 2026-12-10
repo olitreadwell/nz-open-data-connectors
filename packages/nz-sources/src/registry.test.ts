@@ -223,6 +223,11 @@ describe('registry', () => {
         if (hostname === 'gis.nzpam.govt.nz') {
           return jsonResponse(readFixtureJson('nzpam-geodata-services-2026-11-08.json'));
         }
+        if (hostname === 'koordinates.com') {
+          return jsonResponse(
+            readFixtureJson('koordinates-layer-search-meshblock-2026-12-11.json')
+          );
+        }
         return new Response('unexpected url', { status: 404 });
       })
     );
