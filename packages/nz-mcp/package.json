@@ -33,10 +33,10 @@
   "devDependencies": {
     "@nz-open-data-connectors/config-eslint": "*",
     "@nz-open-data-connectors/config-typescript": "*",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "eslint": "9.39.5",
     "typescript": "6.0.3",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
